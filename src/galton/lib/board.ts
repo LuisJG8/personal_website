@@ -32,7 +32,7 @@ export class GaltonBoard {
     private counts = Array(ROWS + 1).fill(0) as number[];
     private matrix = new THREE.Object3D();
     private observer: ResizeObserver;
-    private frame = 0;
+    private frame: number | null = null;
     private time = 0;
     private previous = 0;
     private phase: Phase = 'ready';
@@ -101,8 +101,8 @@ export class GaltonBoard {
         this.renderer.domElement.addEventListener('pointermove', this.pointerMove);
         this.renderer.domElement.addEventListener('pointerup', this.pointerUp);
         this.renderer.domElement.addEventListener('pointercancel', this.pointerCancel);
+        this.renderer.domElement.addEventListener('webglcontextrestored', this.requestFrame);
         this.notify();
-        this.frame = requestAnimationFrame(this.animate);
     }
     private box(parent: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material, r = .06) {
         const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
@@ -124,7 +124,7 @@ export class GaltonBoard {
         const glass = new THREE.MeshPhysicalMaterial({ color: 0xd4e4ef, metalness: 0, roughness: .09, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide });
         const edge = new THREE.MeshPhysicalMaterial({ color: 0xd4e7ed, metalness: .28, roughness: .15, transparent: true, opacity: .7 });
         this.box(this.machine, 9.5, 3.0, 3.4, 0, -8.1, 0, frame, .18);
-        const badgeTexture = new THREE.TextureLoader().load(badgeUrl);
+        const badgeTexture = new THREE.TextureLoader().load(badgeUrl, this.requestFrame);
         badgeTexture.colorSpace = THREE.SRGBColorSpace;
         const badge = new THREE.Mesh(new THREE.CircleGeometry(.7, 48), new THREE.MeshBasicMaterial({ map: badgeTexture }));
         badge.position.set(0, -8.1, 1.71);
@@ -239,6 +239,7 @@ export class GaltonBoard {
             this.time = 0;
         }
         this.notify();
+        this.requestFrame();
     }
     reset(count = this.count) {
         this.count = count;
@@ -252,15 +253,31 @@ export class GaltonBoard {
         this.paused = false;
         this.buildBalls();
         this.notify();
+        this.requestFrame();
     }
     setSpeed(speed: number) { this.speed = speed; }
-    setPaused(paused: boolean) { this.paused = paused; }
-    showCurve(show: boolean) { this.curve.visible = show; }
-    resetView() { this.angle = .25; this.machine.rotation.y = this.angle; }
-    rotateView(delta: number) { this.angle = THREE.MathUtils.euclideanModulo(this.angle + delta, Math.PI * 2); this.machine.rotation.y = this.angle; }
+    setPaused(paused: boolean) {
+        this.paused = paused;
+        if (!paused) this.requestFrame();
+    }
+    showCurve(show: boolean) {
+        this.curve.visible = show;
+        this.requestFrame();
+    }
+    resetView() {
+        this.angle = .25;
+        this.machine.rotation.y = this.angle;
+        this.requestFrame();
+    }
+    rotateView(delta: number) {
+        this.angle = THREE.MathUtils.euclideanModulo(this.angle + delta, Math.PI * 2);
+        this.machine.rotation.y = this.angle;
+        this.requestFrame();
+    }
     zoomBy(factor: number) {
         this.camera.zoom = THREE.MathUtils.clamp(this.camera.zoom * factor, .65, 1.8);
         this.camera.updateProjectionMatrix();
+        this.requestFrame();
         return { canZoomIn: this.camera.zoom < 1.8, canZoomOut: this.camera.zoom > .65 };
     }
     private positionAt(b: Ball, t: number): THREE.Vector3 {
@@ -311,7 +328,13 @@ export class GaltonBoard {
         this.ballsMesh.instanceMatrix.needsUpdate = true;
     }
     private notify() { this.onState({ phase: this.phase, landed: this.counts.reduce((a, b) => a + b, 0), counts: [...this.counts], inverted: this.inverted }); }
+    // Coalesce changes into one frame. A still scene needs no render loop.
+    private requestFrame = () => {
+        if (this.disposed || this.frame !== null) return;
+        this.frame = requestAnimationFrame(this.animate);
+    };
     private animate = (now: number) => {
+        this.frame = null;
         if (this.disposed)
             return;
         const dt = Math.min((now - (this.previous || now)) / 1000, .05);
@@ -344,19 +367,36 @@ export class GaltonBoard {
             }
         }
         this.renderer.render(this.scene, this.camera);
-        this.frame = requestAnimationFrame(this.animate);
+        if (this.phase === 'flipping' || (!this.paused && (this.phase === 'running' || this.phase === 'gathering'))) {
+            this.requestFrame();
+        } else {
+            this.previous = 0;
+        }
     };
-    private resize() { const width = this.host.clientWidth, height = this.host.clientHeight; if (!width || !height)
-        return; this.renderer.setSize(width, height); this.camera.aspect = width / height; const verticalFov = THREE.MathUtils.degToRad(this.camera.fov); const viewHeight = 17.4, viewWidth = 12.5; const distance = Math.max(viewHeight / (2 * Math.tan(verticalFov / 2)), viewWidth / (2 * Math.tan(verticalFov / 2) * this.camera.aspect)); this.camera.position.set(1.4, 1.5, distance); this.camera.lookAt(0, -1.9, 0); this.camera.updateProjectionMatrix(); }
+    private resize() {
+        const { clientWidth: width, clientHeight: height } = this.host;
+        if (!width || !height) return;
+        this.renderer.setSize(width, height);
+        this.camera.aspect = width / height;
+        const verticalFov = THREE.MathUtils.degToRad(this.camera.fov);
+        const viewHeight = 17.4, viewWidth = 12.5;
+        const distance = Math.max(
+            viewHeight / (2 * Math.tan(verticalFov / 2)),
+            viewWidth / (2 * Math.tan(verticalFov / 2) * this.camera.aspect),
+        );
+        this.camera.position.set(1.4, 1.5, distance);
+        this.camera.lookAt(0, -1.9, 0);
+        this.camera.updateProjectionMatrix();
+        this.requestFrame();
+    }
     private pointerDown = (e: PointerEvent) => { this.dragX = e.clientX; this.dragStartX = e.clientX; this.dragging = true; this.moved = false; this.renderer.domElement.setPointerCapture(e.pointerId); };
-    private pointerMove = (e: PointerEvent) => { if (this.dragging) {
+    private pointerMove = (e: PointerEvent) => {
+        if (!this.dragging) return;
         const dx = e.clientX - this.dragX;
-        if (Math.abs(e.clientX - this.dragStartX) > 3)
-            this.moved = true;
-        this.angle = THREE.MathUtils.euclideanModulo(this.angle + dx * .004, Math.PI * 2);
-        this.machine.rotation.y = this.angle;
+        if (Math.abs(e.clientX - this.dragStartX) > 3) this.moved = true;
+        this.rotateView(dx * .004);
         this.dragX = e.clientX;
-    } };
+    };
     private pointerUp = (e: PointerEvent) => { this.dragging = false; if (!this.moved) {
         const rect = this.renderer.domElement.getBoundingClientRect();
         const pointer = new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
@@ -366,15 +406,31 @@ export class GaltonBoard {
             this.onFlip();
     } };
     private pointerCancel = () => { this.dragging = false; };
-    dispose() { this.disposed = true; cancelAnimationFrame(this.frame); this.observer.disconnect(); this.renderer.domElement.removeEventListener('pointerdown', this.pointerDown); this.renderer.domElement.removeEventListener('pointermove', this.pointerMove); this.renderer.domElement.removeEventListener('pointerup', this.pointerUp); this.renderer.domElement.removeEventListener('pointercancel', this.pointerCancel); this.scene.traverse(obj => { if (obj instanceof THREE.Mesh) {
-        obj.geometry.dispose();
-        for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) {
-            for (const value of Object.values(mat)) {
-                if (value instanceof THREE.Texture)
-                    value.dispose();
+    dispose() {
+        this.disposed = true;
+        if (this.frame !== null) cancelAnimationFrame(this.frame);
+        this.observer.disconnect();
+        const canvas = this.renderer.domElement;
+        canvas.removeEventListener('webglcontextrestored', this.requestFrame);
+        canvas.removeEventListener('pointerdown', this.pointerDown);
+        canvas.removeEventListener('pointermove', this.pointerMove);
+        canvas.removeEventListener('pointerup', this.pointerUp);
+        canvas.removeEventListener('pointercancel', this.pointerCancel);
+        this.scene.traverse(obj => {
+            if (obj instanceof THREE.Mesh) {
+                obj.geometry.dispose();
+                const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+                for (const material of materials) {
+                    for (const value of Object.values(material)) {
+                        if (value instanceof THREE.Texture) value.dispose();
+                    }
+                    material.dispose();
+                }
             }
-            mat.dispose();
-        }
-    } if (obj instanceof THREE.DirectionalLight)
-        obj.shadow.dispose(); }); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove(); }
+            if (obj instanceof THREE.DirectionalLight) obj.shadow.dispose();
+        });
+        this.renderer.dispose();
+        this.renderer.forceContextLoss();
+        canvas.remove();
+    }
 }

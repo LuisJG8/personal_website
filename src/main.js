@@ -178,16 +178,35 @@ if (document.getElementById('hero')) {
 
 console.log('Personal website loaded successfully!')
 
-// Load the live 3D experiment only on the page that contains it.
+// Download the 3D engine shortly before the board comes into view.
 const galtonEmbed = document.querySelector('[data-galton-embed]')
 if (galtonEmbed) {
-  import('./galton/embed.ts')
-    .then(({ mountGaltonBoard }) => {
-      const dispose = mountGaltonBoard(galtonEmbed)
-      window.addEventListener('pagehide', (event) => { if (!event.persisted) dispose() })
-    })
-    .catch((error) => {
+  let observer
+  let dispose
+  let pageUnloaded = false
+  const loadBoard = async () => {
+    observer?.disconnect()
+    try {
+      const { mountGaltonBoard } = await import('./galton/embed.ts')
+      if (!pageUnloaded) dispose = mountGaltonBoard(galtonEmbed)
+    } catch (error) {
+      if (pageUnloaded) return
       console.error('Could not load the Galton experiment.', error)
       galtonEmbed.querySelector('[data-galton-canvas]').textContent = 'The board could not load. Try refreshing the page.'
-    })
+    }
+  }
+  window.addEventListener('pagehide', (event) => {
+    if (event.persisted) return
+    pageUnloaded = true
+    observer?.disconnect()
+    dispose?.()
+  })
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void loadBoard()
+    }, { rootMargin: '180px 0px' })
+    observer.observe(galtonEmbed)
+  } else {
+    void loadBoard()
+  }
 }
