@@ -1,0 +1,33 @@
+---
+interface Props {
+  title: string
+  description: string
+  repository: string
+  codeLabel: string
+  technologies: { name: string; icon: string; background: string }[]
+}
+
+const { title, description, repository, codeLabel, technologies } = Astro.props
+---
+
+<article class="project-feature grid items-start gap-6 md:grid-cols-[minmax(0,0.94fr)_minmax(0,1fr)] md:gap-10">
+  <slot />
+  <div>
+    <h2 class="text-2xl font-bold leading-8 text-white">{title}</h2>
+    <ul class="my-4 flex list-none flex-wrap gap-2" role="list" aria-label="Technologies">
+      {technologies.map(({ name, icon, background }) => (
+        <li class:list={['project-tech-tag', background]}>
+          <img src={icon} alt="" width="16" height="16">
+          {name}
+        </li>
+      ))}
+    </ul>
+    <p class="text-base leading-6 text-gray-300">{description}</p>
+    <div class="mt-5 flex flex-wrap gap-4">
+      <a href={repository} target="_blank" rel="noopener noreferrer" class="project-action" aria-label={codeLabel}>
+        <img src="/images/github.svg" alt="" width="20" height="20" class="size-5 brightness-0 invert">
+        Code
+      </a>
+    </div>
+  </div>
+</article>
