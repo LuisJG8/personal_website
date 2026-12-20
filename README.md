@@ -11,6 +11,19 @@ The routes live in `src/pages/`. The portfolio pages share navigation, metadata,
 
 Run `pnpm run build` to generate the static site in `dist/`, then `pnpm run preview` to serve that build locally. The GitHub Pages workflow publishes `dist/` on pushes to the default branch or manual runs.
 
+## Images and fonts
+
+`src/responsive-images.ts` generates WebP sizes at build time. Keep the original image URL in `src` and match `sizes` to the rendered width.
+
+The portfolio preloads a subset of Inter v21 from Google Fonts. The full Latin file covers additional characters. Both are licensed under [SIL OFL](public/fonts/OFL.txt). To rebuild the subset with FontTools and Brotli installed, run the following command and keep the character ranges in `src/styles/main.css` in sync.
+
+```sh
+pyftsubset public/fonts/inter-latin-v21.woff2 \
+  --unicodes='U+0000-007F,U+00A0,U+00A9,U+00B7,U+00E9,U+2013-2014,U+2018-201D,U+2022,U+2026' \
+  --layout-features='kern,liga,calt,clig,ccmp,locl,rlig,mark,mkmk' --name-IDs='*' --glyph-names --flavor=woff2 \
+  --output-file=public/fonts/inter-core-v21.woff2
+```
+
 ## Galton Lab
 
 The interactive 3D Galton board is available separately at `/projects/galton-board/`. Its source lives in `src/galton/` and its Astro page is `src/pages/projects/galton-board.astro`. Only the standalone page loads the 3D renderer.

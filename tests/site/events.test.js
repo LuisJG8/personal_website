@@ -4,7 +4,7 @@ import { interactivePage } from './page.js'
 
 test('the role filters keep the visible list and pressed state in sync', async () => {
   const { $, all } = interactivePage('/talks/')
-  await import('../../src/main.js')
+  await import('../../src/event-gallery.js')
   const [events, speaking] = all('#talk-filters button')
   expect($('#speaking-events').hidden).toBe(true)
   speaking.click()
@@ -17,6 +17,46 @@ test('the role filters keep the visible list and pressed state in sync', async (
   expect(events.ariaPressed).toBe('true')
   expect($('#hosted-events').hidden).toBe(false)
   expect($('#speaking-events').hidden).toBe(true)
+})
+
+test('a failed photo retries once, falls back to its thumbnail and can be reopened at full size', async () => {
+  const { $, all, window } = interactivePage('/talks/')
+  $('#event-gallery').showModal = vi.fn()
+  await import('../../src/event-gallery.js')
+  $('[data-event-gallery="openai-build-week-miami"]').click()
+  const image = $('#gallery-image')
+  const selected = all('.gallery-thumbnail')[2]
+  const requests = vi.spyOn(image, 'src', 'set')
+  const fail = () => image.dispatchEvent(new window.Event('error'))
+  const photo = '/images/events/openai-build-week-miami/photo-03.jpg'
+  selected.click()
+  const alt = image.alt
+  fail()
+  fail()
+  fail()
+  expect(requests.mock.calls.flat()).toEqual([photo, photo, selected.querySelector('img').getAttribute('src')])
+  expect(image.alt).toBe(alt)
+  expect($('#gallery-count').textContent).toBe('Picture 3 of 5')
+  selected.click()
+  expect(image.getAttribute('src')).toBe(photo)
+})
+
+test('thumbnail retries stop and switching photos resets the retry for the new selection', async () => {
+  const { $, window } = interactivePage('/talks/')
+  $('#event-gallery').showModal = vi.fn()
+  await import('../../src/event-gallery.js')
+  $('[data-event-gallery="codex-community-meetup-september"]').click()
+  const preview = $('.gallery-thumbnail img')
+  const requests = vi.spyOn(preview, 'src', 'set')
+  preview.dispatchEvent(new window.Event('error'))
+  preview.dispatchEvent(new window.Event('error'))
+  expect(requests).toHaveBeenCalledExactlyOnceWith(preview.getAttribute('src'))
+
+  const image = $('#gallery-image')
+  image.dispatchEvent(new window.Event('error'))
+  $('[data-gallery-next]').click()
+  image.dispatchEvent(new window.Event('error'))
+  expect(image.getAttribute('src')).toBe('/images/events/codex-community-meetup-september/photo-02.jpg')
 })
 
 test.each([

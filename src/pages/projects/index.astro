@@ -1,6 +1,8 @@
 ---
 import ProjectFeature from '../../components/ProjectFeature.astro'
 import SiteLayout from '../../layouts/SiteLayout.astro'
+import { responsiveImage } from '../../responsive-images'
+import betterBite from '../../../public/images/projects/betterbite.jpg'
 ---
 
 <SiteLayout
@@ -16,13 +18,20 @@ import SiteLayout from '../../layouts/SiteLayout.astro'
       repository="https://github.com/LuisJG8/BetterBite"
       codeLabel="Code for BetterBite on GitHub"
       technologies={[
-        { name: 'React', icon: 'https://cdn.simpleicons.org/react/ffffff', background: 'bg-[#164e63]' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript/ffffff', background: 'bg-[#1e40af]' },
-        { name: 'Tauri', icon: 'https://cdn.simpleicons.org/tauri/ffffff', background: 'bg-[#115e59]' },
+        { name: 'React', icon: '/images/technologies/react.svg', background: 'bg-[#164e63]' },
+        { name: 'TypeScript', icon: '/images/technologies/typescript.svg', background: 'bg-[#1e40af]' },
+        { name: 'Rust', icon: '/images/technologies/rust.svg', background: 'bg-[#115e59]' },
       ]}
     >
-      <img src="/images/projects/betterbite.jpg" alt="" width="1280" height="640"
-           class="aspect-video w-full rounded-xl border border-gray-700 object-cover">
+      <img
+        src="/images/projects/betterbite.jpg"
+        {...await responsiveImage(betterBite, [400, 512, 768, 960, 1280], '(min-width: 64rem) 28rem, (min-width: 48rem) 44vw, 100vw')}
+        alt=""
+        width="1280"
+        height="640"
+        fetchpriority="high"
+        class="aspect-video w-full rounded-xl border border-gray-700 object-cover"
+      >
     </ProjectFeature>
   </section>
 </SiteLayout>

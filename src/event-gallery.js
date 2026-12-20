@@ -1,3 +1,16 @@
+// Switch between hosted events and speaking appearances.
+const talkFilters = document.querySelectorAll('#talk-filters button')
+
+talkFilters.forEach((button) => {
+  button.addEventListener('click', () => {
+    talkFilters.forEach((filter) => {
+      const isSelected = filter === button
+      filter.setAttribute('aria-pressed', String(isSelected))
+      document.getElementById(filter.getAttribute('aria-controls')).hidden = !isSelected
+    })
+  })
+})
+
 const galleries = {
   'openai-build-week-miami': {
     title: 'OpenAI Build Week Community Meetup - Miami',
@@ -62,6 +75,22 @@ const galleries = {
 
 const dialog = document.getElementById('event-gallery')
 
+// Each selection gets one retry. If the full photo is still unavailable,
+// keep its matching thumbnail visible until the visitor selects it again.
+const loadGalleryImage = (img, src, fallback) => {
+  let retried = false
+  img.onerror = () => {
+    if (!retried) {
+      retried = true
+      img.src = src
+      return
+    }
+    img.onerror = null
+    if (fallback) img.src = fallback
+  }
+  img.src = src
+}
+
 if (dialog) {
   const image = dialog.querySelector('#gallery-image')
   const title = dialog.querySelector('#gallery-title')
@@ -73,7 +102,7 @@ if (dialog) {
   const showPhoto = (index) => {
     currentIndex = (index + gallery.photos.length) % gallery.photos.length
     const photo = gallery.photos[currentIndex]
-    image.src = photo.src
+    loadGalleryImage(image, photo.src, photo.thumbnail)
     image.alt = photo.alt
     count.textContent = `Picture ${currentIndex + 1} of ${gallery.photos.length}`
 
@@ -100,13 +129,13 @@ if (dialog) {
         thumbnail.className = 'gallery-thumbnail'
         thumbnail.setAttribute('aria-label', `Show picture ${index + 1}: ${photo.alt}`)
         const preview = document.createElement('img')
-        preview.src = photo.thumbnail
         preview.alt = ''
         preview.draggable = false
         preview.width = 96
         preview.height = 64
         preview.loading = 'lazy'
         preview.decoding = 'async'
+        loadGalleryImage(preview, photo.thumbnail)
         thumbnail.append(preview)
         thumbnail.addEventListener('click', () => showPhoto(index))
         return thumbnail

@@ -4,6 +4,12 @@ import { page } from './page.js'
 
 const routes = ['/', '/blog/', '/experience/', '/talks/', '/projects/']
 
+test.each([...routes, '/projects/galton-board/'])('%s declares dark mode without a theme switcher', path => {
+  const { $ } = page(path)
+  expect($('meta[name="color-scheme"]').content).toBe('dark')
+  expect($('#theme-toggle, #theme-icon-moon, #theme-icon-sun')).toBeNull()
+})
+
 test.each(routes)('%s keeps the shared layout, current link and working assets', path => {
   const { document, $, all } = page(path)
   expect(document.title).toContain('Luis Gonzalez')
@@ -22,6 +28,50 @@ test.each(routes)('%s keeps the shared layout, current link and working assets',
   }
 })
 
+test.each(routes)('%s serves its critical assets locally and preloads the font', path => {
+  const { document, $, all } = page(path)
+  const font = $('link[rel="preload"][as="font"]')
+  expect(font.hasAttribute('crossorigin')).toBe(true)
+  expect(existsSync('dist' + new URL(font.href).pathname)).toBe(true)
+  for (const asset of all('img[src], script[src], link[rel="stylesheet"], link[rel="preload"]')) {
+    expect(new URL(asset.src || asset.href).origin).toBe(document.location.origin)
+  }
+})
+
+test('home and event scripts stay off unrelated pages', () => {
+  const scripts = path => page(path).all('script[type="module"][src]').map(script => script.src)
+  const shared = scripts('/blog/')
+  expect(scripts('/projects/')).toEqual(shared)
+  expect(scripts('/experience/')).toEqual(shared)
+  const specific = path => scripts(path).filter(src => !shared.includes(src))
+  const home = specific('/')
+  const events = specific('/talks/')
+  expect(home.length).toBeGreaterThan(0)
+  expect(events.length).toBeGreaterThan(0)
+  expect(events.some(src => home.includes(src))).toBe(false)
+})
+
+test.each([
+  ['/', '.bio-portrait img', 1],
+  ['/experience/', 'img[src$="doeren-mayhew.jpg"]', 1],
+  ['/projects/', '.project-feature > img', 1],
+  ['/talks/', '.event-card > img[src$=".jpg"], .event-card > img[src$=".png"]', 5],
+])('%s includes working responsive variants alongside the originals', (path, selector, count) => {
+  const images = page(path).all(selector)
+  expect(images).toHaveLength(count)
+  for (const image of images) {
+    expect(image.sizes).toBeTruthy()
+    expect(image.getAttribute('src')).toMatch(/^\/images\//)
+    const candidates = image.srcset.split(',')
+    expect(candidates.length).toBeGreaterThan(1)
+    for (const candidate of candidates) {
+      const [src, width] = candidate.trim().split(/\s+/)
+      expect(width).toMatch(/^\d+w$/)
+      expect(existsSync('dist' + src), src).toBe(true)
+    }
+  }
+})
+
 test('Home exposes the portrait, bio links and four named social profiles', () => {
   const { $, all } = page('/')
   expect($('.bio-portrait img').alt).toContain('Luis Gonzalez')
@@ -36,12 +86,14 @@ test('Blog links the profile card to the correct Medium author', () => {
   expect($('#medium-profile-title').textContent).toBe('Luis Gonzalez on Medium')
 })
 
-test('Experience keeps the current role first and distinct historical roles', () => {
+test('Experience keeps the current role first and both Boats Group positions in order', () => {
   const { $, all } = page('/experience/')
   expect($('.experience-entry-current .experience-company').textContent).toBe('Royal Caribbean Group')
   expect(all('.experience-role').map(el => el.textContent)).toEqual([
-    'Data Engineer', 'Open Source Developer', 'Software Engineer', 'Data Engineer', 'Information Technology Support',
+    'Data Engineer', 'Open Source Developer', 'Data Engineer', 'Data Engineer', 'Information Technology Support',
   ])
+  const boats = all('.experience-entry').filter(entry => entry.querySelector('.experience-company').textContent === 'Boats Group')
+  expect(boats.map(entry => entry.querySelector('.experience-meta').textContent)).toEqual(['Full-time', 'Internship'])
 })
 
 test('Projects omits the GitHub ETL listing, link and metadata', () => {
@@ -58,7 +110,11 @@ test('BetterBite renders its technologies and repository', () => {
   expect(link.href).toBe('https://github.com/LuisJG8/BetterBite')
   expect(link.ariaLabel).toContain('BetterBite')
   expect(link.relList.contains('noopener')).toBe(true)
-  expect([...card.querySelectorAll('li')].map(el => el.textContent.trim())).toEqual(['React', 'TypeScript', 'Tauri'])
+  const badges = [...card.querySelectorAll('.project-tech-tag')]
+  expect(badges.map(el => el.textContent.trim())).toEqual(['React', 'TypeScript', 'Rust'])
+  const rustLogo = badges[2].querySelector('img')
+  expect(rustLogo.getAttribute('src')).toBe('/images/technologies/rust.svg')
+  expect(rustLogo.getAttribute('alt')).toBe('')
 })
 
 test('Projects has the BetterBite image and loads no standalone board scripts', () => {
