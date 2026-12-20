@@ -5,45 +5,24 @@ import SiteLayout from '../../layouts/SiteLayout.astro'
 
 <SiteLayout
   title="Projects | Luis Gonzalez"
-  description="Explore Luis Gonzalez’s GitHub ETL Pipeline and BetterBite, a mobile app for scanning food barcodes and comparing ingredients."
+  description="Explore BetterBite, a mobile app by Luis Gonzalez for scanning food barcodes and comparing ingredients."
 >
   <section id="projects" class="page-section">
     <h1 class="sr-only">Projects</h1>
 
-    <div class="space-y-16">
-      <ProjectFeature
-        title="GitHub ETL Pipeline"
-        description="Batch ETL pipeline for processing 3TB+ of GitHub repository data with queued workers, API-driven ingestion, and downstream search and LLM-oriented analytics use cases."
-        repository="https://github.com/LuisJG8/github_etl"
-        codeLabel="View GitHub ETL Pipeline code on GitHub"
-        technologies={[
-          { name: 'Python', icon: '/images/LogosPython.svg', background: 'bg-[#1e3a5f]' },
-          { name: 'RabbitMQ', icon: 'https://cdn.simpleicons.org/rabbitmq/ffffff', background: 'bg-[#753100]' },
-          { name: 'Docker', icon: 'https://cdn.simpleicons.org/docker/ffffff', background: 'bg-[#00365c]' },
-        ]}
-      >
-        <div role="img" aria-label="GitHub ETL"
-             class="project-graphic flex aspect-video w-full items-center justify-center rounded-xl border border-gray-700 bg-[#0b1735]">
-          <img src="/images/github.svg" alt="" width="112" height="112"
-               class="brightness-0 invert">
-          <span aria-hidden="true" class="font-bold leading-none tracking-tight text-[#ffffff]">ETL</span>
-        </div>
-      </ProjectFeature>
-
-      <ProjectFeature
-        title="BetterBite"
-        description="Mobile app that scans food barcodes and uses Open Food Facts data to score ingredient quality, flag additives, and suggest alternatives."
-        repository="https://github.com/LuisJG8/BetterBite"
-        codeLabel="Code for BetterBite on GitHub"
-        technologies={[
-          { name: 'React', icon: 'https://cdn.simpleicons.org/react/ffffff', background: 'bg-[#164e63]' },
-          { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript/ffffff', background: 'bg-[#1e40af]' },
-          { name: 'Tauri', icon: 'https://cdn.simpleicons.org/tauri/ffffff', background: 'bg-[#115e59]' },
-        ]}
-      >
-        <img src="/images/projects/betterbite.jpg" alt="" width="1280" height="640"
-             class="aspect-video w-full rounded-xl border border-gray-700 object-cover">
-      </ProjectFeature>
-    </div>
+    <ProjectFeature
+      title="BetterBite"
+      description="Mobile app that scans food barcodes and uses Open Food Facts data to score ingredient quality, flag additives, and suggest alternatives."
+      repository="https://github.com/LuisJG8/BetterBite"
+      codeLabel="Code for BetterBite on GitHub"
+      technologies={[
+        { name: 'React', icon: 'https://cdn.simpleicons.org/react/ffffff', background: 'bg-[#164e63]' },
+        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript/ffffff', background: 'bg-[#1e40af]' },
+        { name: 'Tauri', icon: 'https://cdn.simpleicons.org/tauri/ffffff', background: 'bg-[#115e59]' },
+      ]}
+    >
+      <img src="/images/projects/betterbite.jpg" alt="" width="1280" height="640"
+           class="aspect-video w-full rounded-xl border border-gray-700 object-cover">
+    </ProjectFeature>
   </section>
 </SiteLayout>

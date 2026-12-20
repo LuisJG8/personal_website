@@ -44,17 +44,21 @@ test('Experience keeps the current role first and distinct historical roles', ()
   ])
 })
 
-test.each([
-  ['GitHub ETL Pipeline', 'github_etl', ['Python', 'RabbitMQ', 'Docker']],
-  ['BetterBite', 'BetterBite', ['React', 'TypeScript', 'Tauri']],
-])('%s renders its technologies and repository in the shared project component', (name, repo, technologies) => {
+test('Projects omits the GitHub ETL listing, link and metadata', () => {
+  const { $, document } = page('/projects/')
+  expect(document.body.textContent).not.toContain('GitHub ETL')
+  expect($('a[href="https://github.com/LuisJG8/github_etl"]')).toBeNull()
+  expect($('meta[name="description"]').content).not.toContain('GitHub ETL')
+})
+
+test('BetterBite renders its technologies and repository', () => {
   const { all } = page('/projects/')
-  const card = all('.project-feature').find(el => el.querySelector('h2').textContent === name)
+  const card = all('.project-feature').find(el => el.querySelector('h2').textContent === 'BetterBite')
   const link = card.querySelector('.project-action')
-  expect(link.href).toBe('https://github.com/LuisJG8/' + repo)
-  expect(link.ariaLabel).toContain(name)
+  expect(link.href).toBe('https://github.com/LuisJG8/BetterBite')
+  expect(link.ariaLabel).toContain('BetterBite')
   expect(link.relList.contains('noopener')).toBe(true)
-  expect([...card.querySelectorAll('li')].map(el => el.textContent.trim())).toEqual(technologies)
+  expect([...card.querySelectorAll('li')].map(el => el.textContent.trim())).toEqual(['React', 'TypeScript', 'Tauri'])
 })
 
 test('Projects has the BetterBite image and loads no standalone board scripts', () => {
