@@ -720,26 +720,9 @@
     gap: 2rem;
   }
 
-  .project-feature > :is(img, [role="img"]) {
+  .project-feature > img {
     border-color: var(--line);
     border-radius: var(--radius);
-  }
-
-  .project-graphic {
-    container-type: inline-size;
-    gap: 6%;
-    padding-inline: 6%;
-  }
-
-  .project-graphic > img {
-    inline-size: 25%;
-    max-inline-size: 7rem;
-    flex-shrink: 0;
-  }
-
-  .project-graphic > span {
-    font-size: 3rem;
-    font-size: clamp(1rem, 18cqi, 4.5rem);
   }
 
   .project-feature p {
