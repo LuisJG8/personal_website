@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import badgeUrl from '../assets/galton-badge.png';
+import badgeUrl from '../assets/galton-badge.png?url';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { ROWS, SPACING, samplePath } from './probability';
 export type Phase = 'ready' | 'flipping' | 'running' | 'complete' | 'gathering';

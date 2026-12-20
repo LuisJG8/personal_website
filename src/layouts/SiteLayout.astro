@@ -1,3 +1,22 @@
+---
+import '../styles/main.css'
+
+interface Props {
+  title: string
+  description: string
+}
+
+const { title, description } = Astro.props
+const currentPath = Astro.url.pathname.replace(/\/?$/, '/')
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/experience/', label: 'Experience' },
+  { href: '/talks/', label: 'Speaking & Events' },
+  { href: '/projects/', label: 'Projects' },
+]
+---
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,18 +25,19 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0d1117">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'">
-  
+
   <!-- Preconnect for performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  
+
   <!-- Font with display swap for performance -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
+
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  
-  <!-- Page metadata -->
+
+  <title>{title}</title>
+  <meta name="description" content={description}>
 </head>
 <body class="flex flex-col">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -30,11 +50,9 @@
           Menu
         </button>
         <ul id="primary-links" class="primary-links" popover="auto">
-          <li><a href="/" class="nav-link">Home</a></li>
-          <li><a href="/blog/" class="nav-link">Blog</a></li>
-          <li><a href="/experience/" class="nav-link">Experience</a></li>
-          <li><a href="/talks/" class="nav-link">Speaking &amp; Events</a></li>
-          <li><a href="/projects/" class="nav-link">Projects</a></li>
+          {links.map(({ href, label }) => (
+            <li><a href={href} aria-current={currentPath === href ? 'page' : undefined} class="nav-link">{label}</a></li>
+          ))}
         </ul>
         <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle theme">
           <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -45,11 +63,11 @@
   </header>
 
   <main id="main-content" class="site-content" tabindex="-1">
-    <!-- Page content -->
+    <slot />
   </main>
 
   <hr class="footer-divider" aria-hidden="true">
 
-  <script type="module" src="/src/main.js"></script>
+  <script src="../main.js"></script>
 </body>
 </html>
