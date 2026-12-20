@@ -1,5 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { responsiveImage } from '../responsive-images'
+import portrait from '../../public/images/profile.jpeg'
 ---
 
 <SiteLayout
@@ -19,9 +21,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
           I am passionate about <strong class="bio-emphasis me-0">data, machine learning, and AI</strong>.
         </p>
         <p>
-          I earned my bachelor's degree in computer science from Florida International University in 2025.
-          I'm going to start my <strong class="bio-emphasis">masters in CS</strong>
-          with a specialization in Machine Learning at Georgia Tech in January, 2027.
+          <strong class="font-bold">I'm currently pursuing my master's in Computer Science with a specialization in Machine Learning through Georgia Tech's online master's program.</strong>
         </p>
         <p>
           I'm a <strong class="bio-emphasis"><a href="https://developers.openai.com/community/codex-ambassadors/directory?ambassador=luis-gonzalez" target="_blank" rel="noopener noreferrer" class="bio-link">Codex Ambassador</a></strong> in Miami, helping developers discover what is possible with Codex
@@ -36,6 +36,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
           <div class="aspect-square overflow-hidden rounded-xl">
             <img
               src="/images/profile.jpeg"
+              {...await responsiveImage(portrait, [320, 520, 800], '250px')}
               alt="Portrait of Luis Gonzalez"
               width="800"
               height="800"
@@ -70,4 +71,5 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       </div>
     </div>
   </section>
+  <script src="../social-links.js"></script>
 </SiteLayout>

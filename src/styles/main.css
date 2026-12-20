@@ -2,9 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keep 700 separate so the site's 650 headings still select the original bold face. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-v21.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-v21.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Prefer the smaller subset for current copy. Other Latin characters use the full file. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/inter-core-v21.woff2') format('woff2');
+  unicode-range: U+0000-007F, U+00A0, U+00A9, U+00B7, U+00E9, U+2013-2014, U+2018-201D, U+2022, U+2026;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-core-v21.woff2') format('woff2');
+  unicode-range: U+0000-007F, U+00A0, U+00A9, U+00B7, U+00E9, U+2013-2014, U+2018-201D, U+2022, U+2026;
+}
+
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
     --page-bg: #0c121d;
     --surface: #131c2a;
     --surface-hover: #192436;
@@ -23,26 +61,6 @@
     scroll-behavior: smooth;
     overscroll-behavior: none;
     background-color: var(--page-bg);
-    transition: background-color 0.3s ease;
-  }
-
-  html.light {
-    color-scheme: light;
-    --page-bg: #f7f8fb;
-    --surface: #ffffff;
-    --surface-hover: #eef2f7;
-    --text-primary: #172234;
-    --text-secondary: #46556c;
-    --line: #d5dde8;
-    --control-line: #7a8799;
-    --accent-text: #855500;
-    --focus: #855500;
-    --header-bg: rgb(247 248 251 / 0.96);
-    background-color: var(--page-bg);
-  }
-
-  html.dark {
-    color-scheme: dark;
   }
 
   body {
@@ -53,12 +71,6 @@
     min-height: 100dvh;
     line-height: 1.7;
     overscroll-behavior: none;
-    transition: background 0.3s ease, color 0.3s ease;
-  }
-
-  html.light body {
-    color: var(--text-secondary);
-    background: radial-gradient(ellipse at 85% 0%, #e9eef6 0%, transparent 48%), var(--page-bg);
   }
 
   :where(a, button):focus-visible {
@@ -68,10 +80,6 @@
 
   ::selection {
     @apply bg-accent-yellow/30 text-white;
-  }
-
-  html.light ::selection {
-    @apply bg-accent-yellow/50 text-gray-900;
   }
 }
 
@@ -106,10 +114,6 @@
     padding-inline: 0.75rem;
   }
 
-  html.light .nav-link {
-    @apply text-gray-600 hover:text-gray-900;
-  }
-
   .nav-link[aria-current="page"] {
     color: var(--accent-text);
   }
@@ -124,10 +128,6 @@
     border-radius: 2px;
   }
 
-  html.light .nav-link[aria-current="page"] {
-    @apply text-amber-700;
-  }
-
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border transition-colors duration-200 text-sm font-medium;
     min-block-size: 2.75rem;
@@ -136,19 +136,12 @@
     background: transparent;
   }
 
-  html.light .btn-primary {
-    border-color: var(--control-line);
-    color: var(--text-primary);
-  }
-
   #talks .btn-primary {
     border-radius: 0;
   }
 
   #talks .btn-primary:hover,
-  #talks .btn-primary:focus-visible,
-  html.light #talks .btn-primary:hover,
-  html.light #talks .btn-primary:focus-visible {
+  #talks .btn-primary:focus-visible {
     @apply border-accent-yellow bg-accent-yellow text-dark-900;
   }
 
@@ -170,14 +163,6 @@
     padding-bottom: 5px;
   }
 
-  html.light .event-info {
-    @apply text-gray-700;
-  }
-
-  html.light .event-description {
-    @apply text-gray-900;
-  }
-
   .talk-filter {
     @apply border px-4 py-2 text-sm font-medium;
     min-block-size: 2.75rem;
@@ -186,19 +171,8 @@
     background: var(--surface);
   }
 
-  html.light .talk-filter {
-    border-color: var(--control-line);
-    background: var(--surface);
-    color: var(--text-primary);
-  }
-
-  .talk-filter[aria-pressed="true"],
-  html.light .talk-filter[aria-pressed="true"] {
+  .talk-filter[aria-pressed="true"] {
     @apply border-accent-yellow bg-accent-yellow text-dark-900;
-  }
-
-  html.light .talk-filter[aria-pressed="true"] {
-    border-color: var(--focus);
   }
 
   .project-tech-tag {
@@ -209,26 +183,8 @@
     @apply size-4 shrink-0;
   }
 
-  html.light .project-tech-tag {
-    color: #fff;
-  }
-
   .project-action {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-600 bg-gray-800 px-3 py-2 text-base font-medium text-white transition-colors hover:border-gray-400 hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-yellow;
-  }
-
-  html.light .project-action {
-    border-color: var(--control-line);
-    color: var(--text-primary);
-    background: var(--surface);
-  }
-
-  html.light .project-action img {
-    filter: brightness(0);
-  }
-
-  html.light #projects .text-gray-300 {
-    @apply text-gray-600;
   }
 
   .bio-emphasis {
@@ -237,16 +193,8 @@
     margin-inline: 0.15em;
   }
 
-  html.light .bio-emphasis {
-    @apply text-amber-800;
-  }
-
   .bio-link {
     @apply underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
-  }
-
-  html.light .bio-portrait {
-    @apply border-gray-300 bg-white;
   }
 
   .social-links .btn-primary {
@@ -314,28 +262,6 @@
     margin-block-start: 1rem;
   }
 
-  html.light .experience-timeline {
-    @apply border-slate-300;
-  }
-
-  html.light .experience-entry::before {
-    @apply bg-amber-600;
-  }
-
-  html.light .experience-entry-current::before {
-    box-shadow: 0 0 6px 4px rgb(217 119 6 / 0.18);
-  }
-
-  html.light .experience-role {
-    @apply text-amber-800;
-  }
-
-  html.light .experience-dates,
-  html.light .experience-meta,
-  html.light .experience-details {
-    @apply text-gray-600;
-  }
-
   .card {
     @apply p-6 border transition-colors duration-200;
     background: var(--surface);
@@ -345,11 +271,6 @@
 
   .talk-card {
     @apply hover:border-accent-yellow hover:shadow-[0_0_18px_rgba(250,204,21,0.25)] transition-all duration-200;
-  }
-
-  html.light .card {
-    background: var(--surface);
-    border-color: var(--line);
   }
 
   .tech-bento {
@@ -388,17 +309,9 @@
     box-sizing: content-box;
   }
 
-  html.light .tech-tile {
-    @apply border-gray-200 bg-white text-gray-700;
-  }
-
   /* Project card with image */
   .project-image-placeholder {
     @apply w-full h-40 bg-dark-700 rounded-lg mb-4 flex items-center justify-center overflow-hidden;
-  }
-
-  html.light .project-image-placeholder {
-    @apply bg-gray-100;
   }
 
   .project-image-placeholder img {
@@ -427,20 +340,12 @@
     min-width: 70px;
   }
 
-  html.light .tech-icon {
-    @apply bg-gray-100 hover:bg-gray-200;
-  }
-
   .tech-icon img, .tech-icon svg {
     @apply w-8 h-8;
   }
 
   .tech-icon span {
     @apply text-xs text-gray-400;
-  }
-
-  html.light .tech-icon span {
-    @apply text-gray-600;
   }
 }
 
@@ -526,7 +431,6 @@
     display: none;
   }
 
-  .theme-toggle,
   .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -541,14 +445,12 @@
     font-size: 0.875rem;
   }
 
-  .theme-toggle:hover,
   .menu-toggle:hover,
   .nav-link:hover {
     background: var(--surface-hover);
     border-radius: 0.5rem;
   }
 
-  .theme-toggle svg,
   .menu-toggle svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
@@ -732,10 +634,6 @@
 
   .project-feature .project-tech-tag {
     min-block-size: 1.875rem;
-  }
-
-  .project-feature > div:last-child {
-    padding-block: 0.25rem;
   }
 
   .project-action {
@@ -928,13 +826,6 @@
   border-color: var(--focus);
 }
 
-html.light .event-gallery {
-  background: var(--surface);
-  color: var(--text-primary);
-}
-
-html.light .gallery-count { color: var(--text-secondary); }
-
 @media (max-width: 640px) {
   .event-gallery {
     width: calc(100% - 16px);
@@ -945,27 +836,4 @@ html.light .gallery-count { color: var(--text-secondary); }
   .gallery-thumbnail { flex-basis: 80px; height: 58px; }
   .gallery-previous { left: 8px; }
   .gallery-next { right: 8px; }
-}
-
-/* Light mode global text overrides */
-html.light h1,
-html.light h2,
-html.light h3 {
-  color: #111827;
-}
-
-html.light .text-white {
-  color: #111827;
-}
-
-html.light .text-gray-400 {
-  color: #4b5563;
-}
-
-html.light .text-gray-500 {
-  color: #6b7280;
-}
-
-html.light .footer-divider {
-  border-color: #cbd5e1;
 }

@@ -1,5 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { responsiveImage } from '../responsive-images'
+import doeren from '../../public/images/companies/doeren-mayhew.jpg'
 ---
 
 <SiteLayout
@@ -46,7 +48,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
         <div class="experience-identity">
           <img class="experience-logo" src="/images/companies/boats-group.svg" alt="Boats Group logo" width="56" height="56" loading="lazy" decoding="async">
           <div>
-            <h2 class="experience-role">Software Engineer</h2>
+            <h2 class="experience-role">Data Engineer</h2>
             <p class="experience-company">Boats Group</p>
             <p class="experience-dates">September 2025 – February 2026</p>
             <p class="experience-meta">Full-time</p>
@@ -78,7 +80,16 @@ import SiteLayout from '../layouts/SiteLayout.astro'
 
       <li class="experience-entry">
         <div class="experience-identity">
-          <img class="experience-logo" src="/images/companies/doeren-mayhew.jpg" alt="Doeren Mayhew logo" width="56" height="56" loading="lazy" decoding="async">
+          <img
+            class="experience-logo"
+            src="/images/companies/doeren-mayhew.jpg"
+            {...await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')}
+            alt="Doeren Mayhew logo"
+            width="56"
+            height="56"
+            loading="lazy"
+            decoding="async"
+          >
           <div>
             <h2 class="experience-role">Information Technology Support</h2>
             <p class="experience-company">Doeren Mayhew</p>

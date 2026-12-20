@@ -1,5 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { responsiveImage } from '../responsive-images'
+import devDay from '../../public/images/events/devday-miami.jpg'
+import workshop from '../../public/images/events/fiu-codex-workshop.jpg'
+import meetup from '../../public/images/events/codex-community-meetup.jpg'
+import buildWeek from '../../public/images/events/openai-build-week-miami.png'
+
+const eventImage = (image: ImageMetadata) =>
+  responsiveImage(image, [128, 224, 400], '(min-width: 47rem) 12rem, 6rem')
 ---
 
 <SiteLayout
@@ -18,6 +26,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       <article class="card event-card">
         <img
           src="/images/events/devday-miami.jpg"
+          {...await eventImage(devDay)}
           alt=""
           width="400"
           height="400"
@@ -43,6 +52,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       <article class="card event-card">
         <img
           src="/images/events/fiu-codex-workshop.jpg"
+          {...await eventImage(workshop)}
           alt=""
           width="400"
           height="400"
@@ -68,6 +78,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       <article class="card event-card">
         <img
           src="/images/events/codex-community-meetup.jpg"
+          {...await eventImage(meetup)}
           alt=""
           width="400"
           height="400"
@@ -93,6 +104,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       <article class="card event-card">
         <img
           src="/images/events/openai-build-week-miami.png"
+          {...await eventImage(buildWeek)}
           alt=""
           width="400"
           height="400"
@@ -121,6 +133,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       <article class="card event-card">
         <img
           src="/images/events/codex-community-meetup.jpg"
+          {...await eventImage(meetup)}
           alt=""
           width="400"
           height="400"
@@ -211,7 +224,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
         </form>
       </header>
       <div class="gallery-stage">
-        <img id="gallery-image" alt="" decoding="async" draggable="false">
+        <img id="gallery-image" alt="" decoding="async" fetchpriority="high" draggable="false">
         <button type="button" class="gallery-control gallery-previous" data-gallery-previous aria-label="Previous picture">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </button>
@@ -222,4 +235,5 @@ import SiteLayout from '../layouts/SiteLayout.astro'
       <div id="gallery-thumbnails" class="gallery-thumbnails" role="group" aria-label="Choose a picture"></div>
     </div>
   </dialog>
+  <script src="../event-gallery.js"></script>
 </SiteLayout>

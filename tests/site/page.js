@@ -15,16 +15,15 @@ export function page(path) {
 export function interactivePage(path) {
   const view = page(path)
   const { window } = view
-  const theme = Object.assign(new window.EventTarget(), { matches: false })
   const motion = Object.assign(new window.EventTarget(), { matches: true })
-  window.matchMedia = query => query.includes('color-scheme') ? theme : motion
+  window.matchMedia = () => motion
 
-  for (const key of ['window', 'document', 'HTMLElement', 'HTMLDialogElement', 'localStorage', 'AbortController']) {
+  for (const key of ['window', 'document', 'HTMLElement', 'HTMLDialogElement', 'AbortController']) {
     vi.stubGlobal(key, window[key])
   }
   vi.stubGlobal('requestAnimationFrame', callback => callback())
   vi.stubGlobal('ResizeObserver', class { observe() {} })
-  return { ...view, theme, motion }
+  return { ...view, motion }
 }
 
 afterEach(() => {

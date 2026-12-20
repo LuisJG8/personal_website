@@ -1,6 +1,3 @@
-import './event-gallery.js'
-import './social-links.js'
-
 const createFallbackSvg = () => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('class', 'w-12 h-12 text-gray-600')
@@ -31,65 +28,6 @@ const renderImageFallback = (img) => {
 
 document.querySelectorAll('img[data-fallback]').forEach((img) => {
   img.addEventListener('error', () => renderImageFallback(img), { once: true })
-})
-
-// Theme Toggle
-const themeToggle = document.getElementById('theme-toggle')
-const moonIcon = document.getElementById('theme-icon-moon')
-const sunIcon = document.getElementById('theme-icon-sun')
-
-const systemTheme = window.matchMedia('(prefers-color-scheme: light)')
-const readTheme = () => {
-  try {
-    const stored = localStorage.getItem('theme')
-    return stored === 'light' || stored === 'dark' ? stored : null
-  } catch {
-    return null
-  }
-}
-let themeOverride = readTheme()
-
-const applyTheme = (theme) => {
-  const html = document.documentElement
-
-  if (theme === 'light') {
-    html.classList.add('light')
-    moonIcon?.classList.add('hidden')
-    sunIcon?.classList.remove('hidden')
-  } else {
-    html.classList.remove('light')
-    moonIcon?.classList.remove('hidden')
-    sunIcon?.classList.add('hidden')
-  }
-
-  html.classList.toggle('dark', theme === 'dark')
-  document.querySelector('meta[name="color-scheme"]').content = themeOverride ?? 'light dark'
-  themeToggle?.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`)
-}
-
-// Initialize theme
-const applyPreferredTheme = () => applyTheme(themeOverride ?? (systemTheme.matches ? 'light' : 'dark'))
-applyPreferredTheme()
-
-themeToggle?.addEventListener('click', () => {
-  const currentTheme = document.documentElement.classList.contains('light') ? 'light' : 'dark'
-  const targetTheme = currentTheme === 'light' ? 'dark' : 'light'
-  // Toggling back to the system scheme restores automatic theme changes.
-  themeOverride = targetTheme === (systemTheme.matches ? 'light' : 'dark') ? null : targetTheme
-  try {
-    if (themeOverride) localStorage.setItem('theme', themeOverride)
-    else localStorage.removeItem('theme')
-  } catch { /* The control still works when storage is blocked. */ }
-  applyPreferredTheme()
-})
-
-// Listen for system theme changes
-systemTheme.addEventListener('change', applyPreferredTheme)
-window.addEventListener('storage', (event) => {
-  if (event.key === 'theme' || event.key === null) {
-    themeOverride = readTheme()
-    applyPreferredTheme()
-  }
 })
 
 // One navigation tree adapts to its available width, including enlarged text.
@@ -148,31 +86,3 @@ if (navbar && navRow && navLinks && menuButton) {
   observer.observe(navLinks)
   updateNavigation()
 }
-
-// Switch between hosted events and speaking appearances.
-const talkFilters = document.querySelectorAll('#talk-filters button')
-
-talkFilters.forEach((button) => {
-  button.addEventListener('click', () => {
-    talkFilters.forEach((filter) => {
-      const isSelected = filter === button
-      filter.setAttribute('aria-pressed', String(isSelected))
-      document.getElementById(filter.getAttribute('aria-controls')).hidden = !isSelected
-    })
-  })
-})
-
-// Keep links to the original homepage sections working.
-if (document.getElementById('hero')) {
-  const redirectToSection = () => {
-    const oldSection = window.location.hash.match(/^#(experience|talks|projects|blog)$/)
-    if (oldSection) {
-      window.location.replace(`/${oldSection[1]}/${window.location.search}`)
-    }
-  }
-
-  redirectToSection()
-  window.addEventListener('hashchange', redirectToSection)
-}
-
-console.log('Personal website loaded successfully!')

@@ -1,3 +1,16 @@
+// Keep links to the original homepage sections working.
+if (document.getElementById('hero')) {
+  const redirectToSection = () => {
+    const oldSection = window.location.hash.match(/^#(experience|talks|projects|blog)$/)
+    if (oldSection) {
+      window.location.replace(`/${oldSection[1]}/${window.location.search}`)
+    }
+  }
+
+  redirectToSection()
+  window.addEventListener('hashchange', redirectToSection)
+}
+
 const profile = document.querySelector('.bio-profile')
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -15,8 +28,10 @@ if (profile && !reducedMotion.matches) {
     const originX = photo.left + photo.width / 2
     const originY = photo.bottom - photo.height * 0.22
 
-    links.querySelectorAll('a').forEach((link, index) => {
-      const destination = link.getBoundingClientRect()
+    const anchors = Array.from(links.querySelectorAll('a'))
+    const destinations = anchors.map(link => link.getBoundingClientRect())
+    anchors.forEach((link, index) => {
+      const destination = destinations[index]
       const offsetX = originX - (destination.left + destination.width / 2)
       const offsetY = originY - (destination.top + destination.height / 2)
       const animation = link.animate([
