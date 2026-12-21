@@ -79,8 +79,11 @@ test('Home exposes the portrait, bio links and four named social profiles', () =
   expect(all('.social-links a').map(a => a.ariaLabel)).toEqual(['GitHub', 'LinkedIn', 'X', 'YouTube'])
 })
 
-test('Blog links the profile card to the correct Medium author', () => {
-  const { $ } = page('/blog/')
+test('Writing keeps the existing blog URL and links to the correct Medium author', () => {
+  const { $, document } = page('/blog/')
+  expect($('#primary-links a[aria-current="page"]').textContent).toBe('Writing')
+  expect(document.title).toBe('Writing | Luis Gonzalez')
+  expect($('main h1').textContent).toBe('Writing')
   expect($('.blog-profile').href).toBe('https://medium.com/@luisjorgegonzalez828')
   expect($('.blog-profile').target).toBe('_blank')
   expect($('#medium-profile-title').textContent).toBe('Luis Gonzalez on Medium')
