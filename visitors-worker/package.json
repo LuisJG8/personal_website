@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-visitors",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.0.6",
+  "scripts": {
+    "dev": "cf dev --port 8787",
+    "build": "cf build",
+    "setup": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0",
+    "cf": "1.2.0",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,104 @@
+<section id="visitors" aria-labelledby="visitors-heading">
+  <div class="dashboard" hidden>
+    <div class="heading">
+      <h2 id="visitors-heading">Visitors now</h2>
+      <span class="period">Last 30 minutes</span>
+    </div>
+    <div class="panel">
+      <div class="overview">
+        <figure>
+          <svg viewBox="0 0 750 305" aria-label="Visitors by country" role="group"></svg>
+          <figcaption>
+            <span class="legend">
+              <span class="people">People</span>
+              <span class="robots">Robots</span>
+              <span class="both">Both</span>
+            </span>
+            <span class="country" hidden></span>
+          </figcaption>
+        </figure>
+        <div class="stats">
+          {['People', 'Robots'].map(label => (
+            <div class={label.toLowerCase()}>
+              <h3><span data-total></span> {label}</h3>
+              <ul aria-label={label === 'People' ? 'Top countries' : 'Robot types'} data-breakdown></ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="reading">
+        {['People', 'Robots'].map(label => (
+          <div class={label.toLowerCase()}>
+            <h3>Most read by {label.toLowerCase()}</h3>
+            <ol data-pages></ol>
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="note">Estimated from recent page views. No tracking cookies.<span hidden data-sampled> High traffic limited the sample.</span></p>
+  </div>
+</section>
+
+<script>
+  import { watchVisitors } from '../visitors.js'
+  const section = document.querySelector('#visitors[data-active]')
+  if (section) watchVisitors(section)
+</script>
+
+<style>
+  #visitors {
+    container-type: inline-size;
+    --robot: #7dbbff;
+    --both: #5ee0b3;
+    color: var(--text-secondary);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  [hidden] { display: none; }
+  .heading, .period, h3, .legend, .legend span {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  .heading { justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  h2, h3 { color: var(--text-primary); font-weight: 600; }
+  h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; }
+  .period::before, .legend span::before {
+    content: '';
+    background: var(--tone, var(--both));
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+  }
+  .period::before { box-shadow: 0 0 0 4px rgb(94 224 179 / .09); }
+  .panel { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); }
+  .overview, .stats, .reading { display: grid; }
+  .reading, .stats { gap: 1.5rem; padding: 1.25rem; border-top: 1px solid var(--line); }
+  .reading h3 { font-size: 1rem; margin-bottom: .75rem; }
+  .stats h3 { font-size: 1rem; margin-bottom: .45rem; }
+  [data-total] { color: var(--tone); font-weight: 700; font-size: 1.65rem; line-height: 1.2; }
+  figure { align-self: center; padding: 1.25rem .75rem .875rem; }
+  svg { display: block; width: 100%; fill: none; stroke: #465974; stroke-linecap: round; stroke-width: 3.4; }
+  .people, svg :global(.people) { --tone: var(--accent); }
+  .robots, svg :global(.robots) { --tone: var(--robot); }
+  .both, svg :global(.both) { --tone: var(--both); }
+  svg :global([tabindex]) { stroke: var(--tone); stroke-width: 3.9; cursor: help; }
+  svg :global([tabindex]:is(:hover,:focus-visible)) { stroke: white; outline-color: var(--focus); }
+  figcaption { text-align: center; font-size: .8125rem; margin-top: 1rem; }
+  .legend:not([hidden]) { justify-content: center; gap: 1.25rem; }
+  .legend span { gap: .4rem; }
+  .note { font-size: .8125rem; margin-top: .875rem; }
+  ul, ol { display: grid; gap: .45rem; }
+  #visitors :global(li) { display: flex; gap: .75rem; justify-content: space-between; }
+  #visitors :global(a:is(:hover,:focus-visible)) { color: var(--tone); text-decoration: underline; }
+  #visitors :global(li b) { color: var(--text-primary); font-weight: 500; }
+  @container (min-width: 30rem) {
+    .stats, .reading { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; padding: 1.5rem 2rem; }
+    h2 { font-size: 1.75rem; }
+  }
+  @container (min-width: 48rem) {
+    .overview { grid-template-columns: 2.1fr 1fr; }
+    figure { padding: 2rem 1.25rem 1.5rem; }
+    .stats { border-top: 0; border-left: 1px solid var(--line); grid-template-columns: 1fr; gap: 1.25rem; align-content: center; }
+  }
+</style>
