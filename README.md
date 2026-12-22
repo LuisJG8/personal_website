@@ -11,6 +11,10 @@ The routes live in `src/pages/`. The portfolio pages share navigation, metadata,
 
 Run `pnpm run build` to generate the static site in `dist/`, then `pnpm run preview` to serve that build locally. The GitHub Pages workflow publishes `dist/` on pushes to the default branch or manual runs.
 
+## Visitors now
+
+The optional [Cloudflare Worker and D1 setup](visitors-worker/README.md) includes local preview instructions and usage limits. The GitHub Pages build works independently and leaves collection off.
+
 ## Images and fonts
 
 `src/responsive-images.ts` generates WebP sizes at build time. Keep the original image URL in `src` and match `sizes` to the rendered width.
