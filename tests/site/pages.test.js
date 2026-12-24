@@ -4,6 +4,15 @@ import { page } from './page.js'
 
 const routes = ['/', '/blog/', '/experience/', '/talks/', '/projects/']
 
+test.each([...routes, '/projects/galton-board/'])('%s keeps the page CSP and leaves framing to HTTP', path => {
+  const { $ } = page(path)
+  const policy = $('meta[http-equiv="Content-Security-Policy"]').content
+  expect(policy).not.toMatch(/frame-ancestors/i)
+  expect(policy.split(/;\s*/)).toEqual(expect.arrayContaining([
+    "script-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+  ]))
+})
+
 test.each([...routes, '/projects/galton-board/'])('%s declares dark mode without a theme switcher', path => {
   const { $ } = page(path)
   expect($('meta[name="color-scheme"]').content).toBe('dark')

@@ -40,6 +40,13 @@ export async function verifyLive(request = fetch) {
   for (const path of pages) {
     const response = await get(path)
     assert.match(response.headers.get('content-type') || '', /^text\/html/i)
+    // Multiple enforced policies combine restrictively. Within one, the first directive wins.
+    const policies = response.headers.get('content-security-policy') || ''
+    const protectedFrame = policies.split(',').some(policy => {
+      const directive = policy.split(';').map(s => s.trim()).find(s => /^frame-ancestors\b/i.test(s))
+      return /^frame-ancestors\s+'(?:self|none)'$/i.test(directive || '')
+    })
+    assert.ok(protectedFrame, 'Missing restrictive frame-ancestors header on ' + path)
     const html = await response.text()
     const panel = html.match(/<section\b[^>]*\bid="visitors"[^>]*>/)?.[0]
     if (path === '/') {

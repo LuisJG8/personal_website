@@ -15,18 +15,32 @@ test('requires exactly the intended fail-open routes without catching static ass
 const empty = { total: 0, countries: {}, pages: {} }
 const snapshot = { people: empty, robots: empty, types: {}, sampled: false }
 
-function fixture({ marker = 'data-active=""', data = snapshot, status = 200 } = {}) {
+function fixture({ marker = 'data-active=""', data = snapshot, status = 200, policy = "frame-ancestors 'self'" } = {}) {
   return async (url, options) => {
     expect(options.headers.DNT).toBe('1')
     expect(options.redirect).toBe('error')
     if (url.endsWith('/api/visitors')) return status === 204 ? new Response(null, { status }) : Response.json(data)
     const home = '<section id="visitors" ' + marker + '></section>'
-    return new Response(url === host + '/' ? home : '', { headers: { 'Content-Type': 'text/html' } })
+    const headers = new Headers({ 'Content-Type': 'text/html' })
+    if (policy) headers.set('Content-Security-Policy', policy)
+    return new Response(url === host + '/' ? home : '', { headers })
   }
 }
 
 test('accepts an empty dashboard and opts out of analytics on every check', async () => {
   await verifyLive(fixture())
+})
+
+test('requires an enforced framing policy on every HTML route, including Galton Lab', async () => {
+  await verifyLive(fixture({ policy: "default-src 'self', frame-ancestors 'self';" }))
+  await verifyLive(fixture({ policy: "frame-ancestors 'none'" }))
+  for (const policy of ['', "default-src 'self'", "frame-ancestors 'self' https:"]) {
+    const request = fixture()
+    const unprotected = fixture({ policy })
+    await expect(verifyLive((url, options) =>
+      (url.endsWith('/galton-board/') ? unprotected : request)(url, options)
+    )).rejects.toThrow(/frame-ancestors/)
+  }
 })
 
 test('detects a bypassed Worker, exhausted budget or exposed event data', async () => {

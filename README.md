@@ -9,7 +9,13 @@ pnpm run dev
 
 The routes live in `src/pages/`. The portfolio pages share navigation, metadata, and global styles through `src/layouts/SiteLayout.astro`. Edit project entries in `src/pages/projects/index.astro` and their shared markup in `src/components/ProjectFeature.astro`. Static files in `public/` keep their original URLs.
 
-Run `pnpm run build` to generate the static site in `dist/`, then `pnpm run preview` to serve that build locally. The GitHub Pages workflow publishes `dist/` on pushes to the default branch or manual runs.
+Run `pnpm run build` to generate the static site in `dist/`, then `pnpm run preview` to serve that build locally.
+
+## Publishing
+
+Merge through a pull request to `MyProjects`. Keep the branch up to date and the required GitHub Actions check named `test`. The Pages workflow accepts pushes and manual runs on that branch only. The read-only build job tests `dist/` before uploading it. Only the deployment job has Pages and identity token write permissions. Pin action updates to verified full commit IDs in both workflows.
+
+Cloudflare adds `Content-Security-Policy: frame-ancestors 'self'` on the portfolio hostnames. Keep the other CSP directives in the two HTML templates. Run `pnpm --dir visitors-worker run verify:live` to check the response header across all six pages after deployment.
 
 ## Visitors now
 
