@@ -8,13 +8,10 @@
       <div class="overview">
         <figure>
           <svg viewBox="0 0 750 305" aria-label="Visitors by country" role="group"></svg>
-          <figcaption>
-            <span class="legend">
-              <span class="people">People</span>
-              <span class="robots">Robots</span>
-              <span class="both">Both</span>
-            </span>
-            <span class="country" hidden></span>
+          <figcaption class="legend">
+            <span class="people">People</span>
+            <span class="robots">Robots</span>
+            <span class="both">Both</span>
           </figcaption>
         </figure>
         <div class="stats">
@@ -82,10 +79,9 @@
   .people, svg :global(.people) { --tone: var(--accent); }
   .robots, svg :global(.robots) { --tone: var(--robot); }
   .both, svg :global(.both) { --tone: var(--both); }
-  svg :global([tabindex]) { stroke: var(--tone); stroke-width: 3.9; cursor: help; }
-  svg :global([tabindex]:is(:hover,:focus-visible)) { stroke: white; outline-color: var(--focus); }
-  figcaption { text-align: center; font-size: .8125rem; margin-top: 1rem; }
-  .legend:not([hidden]) { justify-content: center; gap: 1.25rem; }
+  svg :global([tabindex]) { stroke: var(--tone); stroke-width: 3.9; }
+  svg :global([tabindex]:focus-visible) { stroke: white; outline-color: var(--focus); }
+  .legend { justify-content: center; gap: 1.25rem; font-size: .8125rem; margin-top: 1rem; }
   .legend span { gap: .4rem; }
   .note { font-size: .8125rem; margin-top: .875rem; }
   ul, ol { display: grid; gap: .45rem; }

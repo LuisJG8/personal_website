@@ -1,4 +1,5 @@
 ---
+import GaltonBoard from '../../components/GaltonBoard.astro'
 import ProjectFeature from '../../components/ProjectFeature.astro'
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import { responsiveImage } from '../../responsive-images'
@@ -34,4 +35,8 @@ import betterBite from '../../../public/images/projects/betterbite.jpg'
       >
     </ProjectFeature>
   </section>
+
+  <figure aria-label="Galton board animation">
+    <GaltonBoard compact />
+  </figure>
 </SiteLayout>

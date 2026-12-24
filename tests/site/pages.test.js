@@ -50,7 +50,9 @@ test.each(routes)('%s serves its critical assets locally and preloads the font',
 test('home and event scripts stay off unrelated pages', () => {
   const scripts = path => page(path).all('script[type="module"][src]').map(script => script.src)
   const shared = scripts('/blog/')
-  expect(scripts('/projects/')).toEqual(shared)
+  const board = scripts('/projects/galton-board/')
+  expect(board.length).toBeGreaterThan(0)
+  expect(scripts('/projects/').sort()).toEqual([...shared, ...board].sort())
   expect(scripts('/experience/')).toEqual(shared)
   const specific = path => scripts(path).filter(src => !shared.includes(src))
   const home = specific('/')
@@ -129,13 +131,15 @@ test('BetterBite renders its technologies and repository', () => {
   expect(rustLogo.getAttribute('alt')).toBe('')
 })
 
-test('Projects has the BetterBite image and loads no standalone board scripts', () => {
+test('Projects keeps the compact Galton animation separate from the project listings', () => {
   const { $, all } = page('/projects/')
   expect($('img[src="/images/projects/betterbite.jpg"]')).toBeTruthy()
-  expect($('canvas, [data-galton-embed], #galton-board')).toBeNull()
+  expect(all('[data-galton-embed]')).toHaveLength(1)
+  const board = $('main > figure [data-galton-embed].compact')
+  expect(board.closest('.project-feature, #projects')).toBeNull()
+  expect(board.querySelector('[data-galton-canvas]')).toBeTruthy()
+  expect(board.querySelector('button[data-galton-playback]')).toBeTruthy()
+  expect(all('.project-feature h2').map(el => el.textContent)).not.toContain('Galton Board')
   const lab = page('/projects/galton-board/')
-  expect(lab.$('#root')).toBeTruthy()
-  const script = lab.$('script[type=module]').src
-  expect(existsSync('dist' + new URL(script).pathname)).toBe(true)
-  expect(all('script').map(el => el.src)).not.toContain(script)
+  expect(lab.$('#root [data-galton-embed]:not(.compact)')).toBeTruthy()
 })
