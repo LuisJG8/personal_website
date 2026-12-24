@@ -33,8 +33,6 @@ function rank(list, counts, label, links = false) {
 
 function drawMap(section, paths, countryName) {
   const svg = section.querySelector('svg')
-  const legend = section.querySelector('.legend')
-  const country = section.querySelector('.country')
   const dots = new Map()
   for (const [code, d] of Object.entries(paths)) {
     const path = document.createElementNS(svg.namespaceURI, 'path')
@@ -42,19 +40,6 @@ function drawMap(section, paths, countryName) {
     dots.set(code, path)
     svg.append(path)
   }
-  function caption(path) {
-    const label = path?.getAttribute('aria-label')
-    legend.hidden = Boolean(label)
-    country.hidden = !label
-    country.textContent = label || ''
-  }
-  // Keep the label stable across the small gaps between a country's dots.
-  svg.addEventListener('pointerover', event => {
-    if (event.target !== svg) caption(event.target)
-  })
-  svg.addEventListener('pointerleave', () => caption(svg.querySelector(':focus')))
-  svg.addEventListener('focusin', event => caption(event.target))
-  svg.addEventListener('focusout', () => caption(null))
   return (people, robots) => {
     for (const [code, path] of dots) {
       const p = people[code] || 0
@@ -69,7 +54,6 @@ function drawMap(section, paths, countryName) {
       path.setAttribute('tabindex', '0')
       path.setAttribute('aria-label', countryName(code) + ' · ' + p + (p === 1 ? ' person' : ' people') + ' · ' + r + (r === 1 ? ' robot' : ' robots'))
     }
-    caption(svg.querySelector('[tabindex]:hover, [tabindex]:focus'))
   }
 }
 

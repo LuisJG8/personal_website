@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import { interactivePage, page } from './page.js'
 import { watchVisitors } from '../../src/visitors.js'
@@ -11,8 +12,48 @@ test('static homepage stays dormant and the panel is exclusive to Home', () => {
   expect(page('/blog/').$('#visitors')).toBeNull()
 })
 
+test('the visitor legend stays visible on hover, keyboard focus and data refresh', async () => {
+  const { window, document, $, all } = interactivePage('/')
+  for (const link of all('link[rel="stylesheet"]')) {
+    const style = document.createElement('style')
+    style.textContent = readFileSync('dist' + link.getAttribute('href'), 'utf8')
+    document.head.append(style)
+  }
+  vi.useFakeTimers()
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback) { this.observe = () => callback([{ isIntersecting: true }]) }
+  })
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+  vi.stubGlobal('fetch', async () => Response.json({
+    people: { total: 1, countries: { BR: 1 }, pages: {} },
+    robots: { total: 0, countries: {}, pages: {} },
+    types: {},
+  }))
+  watchVisitors($('#visitors'))
+  await vi.advanceTimersByTimeAsync(1)
+  await vi.dynamicImportSettled()
+  const map = $('#visitors svg')
+  const brazil = map.querySelector('[tabindex]')
+  const checkLegend = () => {
+    const legend = $('#visitors figcaption')
+    expect(legend.hidden).toBe(false)
+    expect(window.getComputedStyle(legend).display).toBe('flex')
+    expect([...legend.children].map(item => item.textContent)).toEqual(['People', 'Robots', 'Both'])
+  }
+  checkLegend()
+  brazil.dispatchEvent(new window.Event('pointerover', { bubbles: true }))
+  checkLegend()
+  brazil.focus()
+  checkLegend()
+  await vi.advanceTimersByTimeAsync(60000)
+  checkLegend()
+  map.dispatchEvent(new window.Event('pointerleave'))
+  brazil.blur()
+  checkLegend()
+})
+
 test('loads on approach, pauses off screen or in a hidden tab, then stops on cutoff', async () => {
-  const { window, document, $ } = interactivePage('/')
+  const { document, $ } = interactivePage('/')
   vi.useFakeTimers()
   let intersect
   const disconnect = vi.fn()
@@ -42,8 +83,7 @@ test('loads on approach, pauses off screen or in a hidden tab, then stops on cut
   expect($('.reading .people a').textContent).toBe('Home')
   expect($('.reading .robots li').textContent).toBe('No recent visits')
   expect($('[data-sampled]').hidden).toBe(false)
-  $('svg .both').dispatchEvent(new window.Event('focusin', { bubbles: true }))
-  expect($('.country').textContent).toBe('United States · 3 people · 1 robot')
+  expect($('svg .both').getAttribute('aria-label')).toBe('United States · 3 people · 1 robot')
   intersect(false)
   await vi.advanceTimersByTimeAsync(61000)
   hidden.mockReturnValue(true)

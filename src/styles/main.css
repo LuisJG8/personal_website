@@ -375,8 +375,7 @@
   .nav-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    justify-content: center;
     min-block-size: 4.5rem;
   }
 
@@ -386,11 +385,11 @@
 
   .primary-links {
     position: fixed;
-    inset: 5rem 1.25rem auto auto;
+    inset: 5rem 0 auto;
     inline-size: min(24rem, calc(100dvw - 2.5rem));
     max-block-size: calc(100dvh - 6rem);
     overflow-y: auto;
-    margin: 0;
+    margin: 0 auto;
     padding: 0.75rem;
     border: 1px solid var(--control-line);
     border-radius: var(--radius);
@@ -402,14 +401,11 @@
 
   .primary-links .nav-link {
     inline-size: 100%;
+    justify-content: center;
   }
 
   .site-header:not(.is-wide) .primary-links:not([popover]):not([data-open]) {
     display: none;
-  }
-
-  .site-header.is-wide .nav-row {
-    justify-content: center;
   }
 
   .site-header.is-wide .primary-links {
@@ -420,6 +416,7 @@
     inline-size: auto;
     max-block-size: none;
     overflow: visible;
+    margin: 0;
     padding: 0;
     border: 0;
     border-radius: 0;

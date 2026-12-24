@@ -36,9 +36,11 @@ pyftsubset public/fonts/inter-latin-v21.woff2 \
 
 ## Galton Lab
 
-The interactive 3D Galton board is available separately at `/projects/galton-board/`. Its source lives in `src/galton/` and its Astro page is `src/pages/projects/galton-board.astro`. Only the standalone page loads the 3D renderer.
+The Projects page embeds a small looping 2.5D Galton board. The full-size version is available at `/projects/galton-board/`. Both use `src/components/GaltonBoard.astro` and the Canvas 2D renderer in `src/galton/`.
 
-Click the glass to flip the chamber or drag to rotate through 360 degrees. Keyboard users can focus the board, press Enter or Space to flip, and use the Left and Right arrows to rotate.
+The pixel-art board stays face-on as 800 pixels fall. Once all have landed, it holds the result for three seconds, flips to refill the hopper, then repeats. The playback button pauses or resumes the loop. With reduced motion enabled, the board starts on a still, completed run.
+
+Once the pixels settle, click the chamber or focus the board and press Enter or Space to flip it.
 
 The probability model samples independent 50/50 deflections through 16 rows, producing an exact binomial distribution with mean 8 and standard deviation 2. The bell curve is a normal approximation. Ball motion uses animated trajectories rather than a rigid-body collision solver.
 
