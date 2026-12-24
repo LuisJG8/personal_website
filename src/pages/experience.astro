@@ -1,7 +1,83 @@
 ---
+import CareerProgression from '../components/CareerProgression.astro'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { responsiveImage } from '../responsive-images'
 import doeren from '../../public/images/companies/doeren-mayhew.jpg'
+
+const roles = [
+  {
+    id: 'royal-caribbean',
+    company: 'Royal Caribbean Group',
+    role: 'Data Engineer',
+    type: 'Full-time',
+    start: '2026-08',
+    end: null,
+    logo: 'royal-caribbean-group.svg',
+    details: [
+      'Revenue team'
+    ]
+  },
+  {
+    id: 'metaflow',
+    company: 'Metaflow',
+    role: 'Open Source Developer',
+    type: 'Self-employed',
+    start: '2026-02',
+    end: '2026-07',
+    logo: 'metaflow.png',
+    details: [
+      'Contributed maintainer-reviewed code changes focused on bug fixes, stability, and developer experience.',
+      'Reviewed reported issues, reproduced bugs, and provided technical context to support maintainers.',
+      'Participated in Slack community discussions to clarify expected behavior, edge cases, and implementation details.'
+    ]
+  },
+  {
+    id: 'boats-group',
+    company: 'Boats Group',
+    role: 'Data Engineer',
+    type: 'Full-time',
+    start: '2025-09',
+    end: '2026-02',
+    logo: 'boats-group.svg',
+    details: [
+      'Expanded total addressable market and revenue potential by scraping and enriching data for 14,000+ existing Salesforce accounts, uncovering cross-sell, upsell, and new monetization opportunities across adjacent verticals.',
+      'Orchestrated LLM inference through API calls to transform unstructured HTML into structured data using semantic understanding.',
+      'Designed a scalable backend execution model using AWS Lambda and ECS/Fargate to run multiple instances of a Python extraction script coordinating LLM API calls.'
+    ]
+  },
+  {
+    id: 'boats-group-internship',
+    company: 'Boats Group',
+    role: 'Data Engineer',
+    type: 'Internship',
+    start: '2025-06',
+    end: '2025-08',
+    logo: 'boats-group.svg',
+    details: [
+      'Engineered a scalable, end-to-end data pipeline using Python, SQL, and AWS Lambda to ingest, normalize, and store government registration data from public APIs into AWS S3 and Snowflake.',
+      'Automated ETL processes using AWS Lambda and implemented schema validation through data contracts to ensure consistent and reliable ingestion of high-volume datasets.',
+      'Modeled cleaned registration and lead data into structured, analytics-ready schemas to support fuzzy matching and supervised ML models for lead attribution and Looker dashboards.'
+    ]
+  },
+  {
+    id: 'doeren-mayhew',
+    company: 'Doeren Mayhew',
+    role: 'Information Technology Support',
+    type: 'Internship',
+    start: '2024-10',
+    end: '2025-01',
+    logo: 'doeren-mayhew.jpg',
+    details: [
+      'Provided technical support for end users, resolving hardware and software issues across devices.',
+      'Assisted with API integrations by testing, analyzing, and troubleshooting connectivity and performance.',
+      'Supported IT operations, including software installation, system updates, and Windows troubleshooting.'
+    ]
+  }
+]
+
+const month = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const formatMonth = (value: string) => month.format(new Date(value))
+const doerenSizes = await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')
 ---
 
 <SiteLayout
@@ -9,100 +85,35 @@ import doeren from '../../public/images/companies/doeren-mayhew.jpg'
   description="Luis Gonzalez’s work experience in data engineering, software engineering, and open source."
 >
   <section id="experience" class="page-section">
-    <h1 class="sr-only">Work Experience</h1>
+    <h1 class="text-3xl font-semibold tracking-tight text-white">Career progression</h1>
+    <CareerProgression roles={roles} />
 
     <ol class="experience-timeline" role="list">
-      <li class="experience-entry experience-entry-current">
-        <div class="experience-identity">
-          <img class="experience-logo" src="/images/companies/royal-caribbean-group.svg" alt="Royal Caribbean Group logo" width="56" height="56" decoding="async">
-          <div>
-            <h2 class="experience-role">Data Engineer</h2>
-            <p class="experience-company">Royal Caribbean Group</p>
-            <p class="experience-dates">August 2026 – Present</p>
-            <p class="experience-meta">Full-time</p>
+      {roles.map(({ id, logo, role, company, start, end, type, details }) => (
+        <li id={id} tabindex="-1" class:list={['experience-entry scroll-mt-28', { 'experience-entry-current': !end }]}>
+          <div class="experience-identity">
+            <img
+              class="experience-logo"
+              src={'/images/companies/' + logo}
+              {...(logo === 'doeren-mayhew.jpg' && doerenSizes)}
+              alt={company + ' logo'}
+              width="56"
+              height="56"
+              loading={end ? 'lazy' : 'eager'}
+              decoding="async"
+            >
+            <div>
+              <h2 class="experience-role">{role}</h2>
+              <p class="experience-company">{company}</p>
+              <p class="experience-dates">{formatMonth(start)} – {end ? formatMonth(end) : 'Present'}</p>
+              <p class="experience-meta">{type}</p>
+            </div>
           </div>
-        </div>
-        <div class="experience-details">
-          <p>Revenue team</p>
-        </div>
-      </li>
-
-      <li class="experience-entry">
-        <div class="experience-identity">
-          <img class="experience-logo" src="/images/companies/metaflow.png" alt="Metaflow logo" width="56" height="56" loading="lazy" decoding="async">
-          <div>
-            <h2 class="experience-role">Open Source Developer</h2>
-            <p class="experience-company">Metaflow</p>
-            <p class="experience-dates">February 2026 – July 2026</p>
-            <p class="experience-meta">Self-employed</p>
+          <div class="experience-details">
+            {details.map(detail => <p>{detail}</p>)}
           </div>
-        </div>
-        <div class="experience-details">
-          <p>Contributed maintainer-reviewed code changes focused on bug fixes, stability, and developer experience.</p>
-          <p>Reviewed reported issues, reproduced bugs, and provided technical context to support maintainers.</p>
-          <p>Participated in Slack community discussions to clarify expected behavior, edge cases, and implementation details.</p>
-        </div>
-      </li>
-
-      <li class="experience-entry">
-        <div class="experience-identity">
-          <img class="experience-logo" src="/images/companies/boats-group.svg" alt="Boats Group logo" width="56" height="56" loading="lazy" decoding="async">
-          <div>
-            <h2 class="experience-role">Data Engineer</h2>
-            <p class="experience-company">Boats Group</p>
-            <p class="experience-dates">September 2025 – February 2026</p>
-            <p class="experience-meta">Full-time</p>
-          </div>
-        </div>
-        <div class="experience-details">
-          <p>Expanded total addressable market and revenue potential by scraping and enriching data for 14,000+ existing Salesforce accounts, uncovering cross-sell, upsell, and new monetization opportunities across adjacent verticals.</p>
-          <p>Orchestrated LLM inference through API calls to transform unstructured HTML into structured data using semantic understanding.</p>
-          <p>Designed a scalable backend execution model using AWS Lambda and ECS/Fargate to run multiple instances of a Python extraction script coordinating LLM API calls.</p>
-        </div>
-      </li>
-
-      <li class="experience-entry">
-        <div class="experience-identity">
-          <img class="experience-logo" src="/images/companies/boats-group.svg" alt="Boats Group logo" width="56" height="56" loading="lazy" decoding="async">
-          <div>
-            <h2 class="experience-role">Data Engineer</h2>
-            <p class="experience-company">Boats Group</p>
-            <p class="experience-dates">June 2025 – August 2025</p>
-            <p class="experience-meta">Internship</p>
-          </div>
-        </div>
-        <div class="experience-details">
-          <p>Engineered a scalable, end-to-end data pipeline using Python, SQL, and AWS Lambda to ingest, normalize, and store government registration data from public APIs into AWS S3 and Snowflake.</p>
-          <p>Automated ETL processes using AWS Lambda and implemented schema validation through data contracts to ensure consistent and reliable ingestion of high-volume datasets.</p>
-          <p>Modeled cleaned registration and lead data into structured, analytics-ready schemas to support fuzzy matching and supervised ML models for lead attribution and Looker dashboards.</p>
-        </div>
-      </li>
-
-      <li class="experience-entry">
-        <div class="experience-identity">
-          <img
-            class="experience-logo"
-            src="/images/companies/doeren-mayhew.jpg"
-            {...await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')}
-            alt="Doeren Mayhew logo"
-            width="56"
-            height="56"
-            loading="lazy"
-            decoding="async"
-          >
-          <div>
-            <h2 class="experience-role">Information Technology Support</h2>
-            <p class="experience-company">Doeren Mayhew</p>
-            <p class="experience-dates">October 2024 – January 2025</p>
-            <p class="experience-meta">Internship</p>
-          </div>
-        </div>
-        <div class="experience-details">
-          <p>Provided technical support for end users, resolving hardware and software issues across devices.</p>
-          <p>Assisted with API integrations by testing, analyzing, and troubleshooting connectivity and performance.</p>
-          <p>Supported IT operations, including software installation, system updates, and Windows troubleshooting.</p>
-        </div>
-      </li>
+        </li>
+      ))}
     </ol>
   </section>
 </SiteLayout>

@@ -1,0 +1,148 @@
+---
+interface Props {
+  roles: { id: string; company: string; role: string; type: string; start: string }[]
+}
+
+const roles = [...Astro.props.roles].reverse()
+const monthNumber = (date: string) => {
+  const [year, month] = date.split('-').map(Number)
+  return year * 12 + month
+}
+const format = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const first = monthNumber(roles[0].start)
+const span = monthNumber(roles[roles.length - 1].start) - first
+
+// Horizontal distance measures elapsed months. Each new role adds one step.
+const points = roles.map((role, i) => ({
+  ...role,
+  date: format.format(new Date(role.start)),
+  x: 8 + 81 * (monthNumber(role.start) - first) / Math.max(1, span),
+  y: 100 * (roles.length - i - 0.5) / roles.length,
+}))
+const line = points.reduce((path, { x, y }, i) => {
+  if (!i) return `M0 ${y} H${x}`
+  const run = Math.min(7, (x - points[i - 1].x) * 0.4)
+  return `${path} H${x - run} L${x} ${y}`
+}, '') + ' H100'
+---
+
+<nav aria-label="Career milestones" class="career-chart">
+  <div class="plot">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="career-fill" x2="0" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".15" />
+          <stop offset="1" stop-color="currentColor" stop-opacity=".01" />
+        </linearGradient>
+      </defs>
+      {points.map(({ x, y }) => (
+        <path d={`M0 ${y}H100 M${x} ${y}V100`} stroke="var(--line)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke" />
+      ))}
+      <path d={`${line} V100 H0 Z`} fill="url(#career-fill)" />
+      <path d={line} fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+    </svg>
+    {points.map(({ id, company, role, type, date, start, x, y }) => (
+      <a href={'#' + id} style={`--x:${x}%; --level:${y / 100}`}>
+        <span class="label">
+          <strong>{company}</strong>
+          <span class="kind">{type}</span>
+          <span class="sr-only">{role}</span>
+        </span>
+        <span class="point"></span>
+        <time datetime={start}>{date}</time>
+      </a>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .career-chart {
+    container-type: inline-size;
+    margin-block: 3.25rem 5rem;
+  }
+  .plot {
+    --height: 19rem;
+    height: var(--height);
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    color: var(--accent);
+  }
+  a {
+    position: absolute;
+    left: var(--x);
+    top: calc(var(--level) * 100%);
+    color: var(--text-primary);
+    text-align: center;
+    white-space: nowrap;
+    font-size: .875rem;
+    line-height: 1.4;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+  }
+  .label, time {
+    position: absolute;
+  }
+  .label {
+    bottom: calc(50% + 1rem);
+  }
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+  .kind, time {
+    color: var(--text-secondary);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  time {
+    top: calc(50% + (1 - var(--level)) * var(--height) + .75rem);
+  }
+  .point {
+    width: .875rem;
+    height: .875rem;
+    background: var(--page-bg);
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+  }
+  a:last-child .point, a:is(:hover,:focus-visible) .point {
+    background: var(--accent);
+    box-shadow: 0 0 0 6px rgb(250 204 21 / .15);
+  }
+  a:is(:hover,:focus-visible) strong {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  @container (width < 46rem) {
+    .plot { --height: 25rem; }
+    .label {
+      bottom: calc(50% + 2rem);
+      right: 1rem;
+      text-align: right;
+    }
+    .kind { display: none; }
+    time {
+      top: auto;
+      bottom: calc(50% + .875rem);
+      right: 1rem;
+    }
+    a:first-of-type :is(.label, time) {
+      right: auto;
+      left: calc(50% - 8cqi);
+      text-align: left;
+    }
+  }
+  @container (width < 24rem) {
+    a:first-of-type .label {
+      width: 5rem;
+      white-space: normal;
+    }
+  }
+</style>

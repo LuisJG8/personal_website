@@ -52,7 +52,12 @@ test('home and event scripts stay off unrelated pages', () => {
   const shared = scripts('/blog/')
   const board = scripts('/projects/galton-board/')
   expect(board.length).toBeGreaterThan(0)
-  expect(scripts('/projects/').sort()).toEqual([...shared, ...board].sort())
+  const plot = scripts('/projects/').filter(src => !shared.includes(src) && !board.includes(src))
+  expect(plot).toHaveLength(1)
+  expect(scripts('/projects/').sort()).toEqual([...shared, ...board, ...plot].sort())
+  for (const path of routes.filter(path => path !== '/projects/')) {
+    expect(scripts(path)).not.toContain(plot[0])
+  }
   expect(scripts('/experience/')).toEqual(shared)
   const specific = path => scripts(path).filter(src => !shared.includes(src))
   const home = specific('/')
@@ -110,6 +115,19 @@ test('Experience keeps the current role first and both Boats Group positions in 
   expect(boats.map(entry => entry.querySelector('.experience-meta').textContent)).toEqual(['Full-time', 'Internship'])
 })
 
+test('Career milestones link chronologically to the corresponding roles', () => {
+  const { $, all } = page('/experience/')
+  const entries = all('.experience-entry').reverse()
+  const links = all('.career-chart a')
+  expect(links.map(link => $(link.hash))).toEqual(entries)
+  expect(links.map(link => link.querySelector('time').dateTime)).toEqual([
+    '2024-10', '2025-06', '2025-09', '2026-02', '2026-08',
+  ])
+  for (const link of links) {
+    expect(link.textContent).toContain($(link.hash).querySelector('.experience-company').textContent)
+  }
+})
+
 test('Projects omits the GitHub ETL listing, link and metadata', () => {
   const { $, document } = page('/projects/')
   expect(document.body.textContent).not.toContain('GitHub ETL')
@@ -135,7 +153,7 @@ test('Projects keeps the compact Galton animation separate from the project list
   const { $, all } = page('/projects/')
   expect($('img[src="/images/projects/betterbite.jpg"]')).toBeTruthy()
   expect(all('[data-galton-embed]')).toHaveLength(1)
-  const board = $('main > figure [data-galton-embed].compact')
+  const board = $('main figure [data-galton-embed].compact')
   expect(board.closest('.project-feature, #projects')).toBeNull()
   expect(board.querySelector('[data-galton-canvas]')).toBeTruthy()
   expect(board.querySelector('button[data-galton-playback]')).toBeTruthy()
