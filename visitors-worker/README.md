@@ -53,12 +53,37 @@ Use `pnpm test` for the site, database and browser logic tests and
   [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and
   [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-## Production stays off by default
+## Production routing
+
+Name.com delegates DNS to Cloudflare. The four apex A records point to
+GitHub Pages and the www CNAME points to `luisjg8.github.io`. Keep GitHub
+Pages configured for `www.luis-gonzalez.dev` with HTTPS enforced.
+Use Full (strict) TLS. When migrating DNS, leave the website records DNS-only
+until Universal SSL covers both hostnames, then proxy those five records.
+
+The seven HTTPS routes below are managed in Cloudflare's Workers Routes
+dashboard. Check the **Fail open (proceed)** setting after each Worker
+deployment. The site must remain accessible when the request budget runs out.
+
+### Verify a release
+
+From the repository root, run `pnpm --dir visitors-worker run verify:live`.
+The check sends six page requests with Do Not Track and reads one aggregate
+snapshot. A cache miss consumes one snapshot from the daily allowance.
+It fails on unexpected redirects, a missing homepage activation marker,
+a refused snapshot or invalid aggregates. It runs manually to conserve quota.
+
+To also check the deployed route patterns and request limit behavior, export
+the Cloudflare API response for `GET /zones/{zone_id}/workers/routes` to
+a local file and pass its absolute path as the last argument. The check accepts
+the API envelope or its result array. Keep credentials out of that file.
+
+### Deploy the Worker
 
 There is no automated Worker deployment. Do not enable on a paid account.
 The verification flag is an operator acknowledgement, not a billing API.
-Before enabling, verify Workers Free, available shared D1 capacity, other
-traffic budgets and an approved proxied DNS setup. This repo does not move DNS.
+Verify Workers Free and shared D1 capacity before deploying. The default
+local configuration disables production collection. DNS is managed separately.
 
 1. On the verified account, use a dedicated D1 database. Apply
    `migrations/0001_visitors.sql` with `cf d1 migrations apply <database-id>`

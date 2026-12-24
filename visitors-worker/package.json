@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "cf dev --port 8787",
     "build": "cf build",
+    "verify:live": "node verify-live.js",
     "setup": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local"
   },
   "devDependencies": {
