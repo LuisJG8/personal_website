@@ -13,7 +13,7 @@ Run `pnpm run build` to generate the static site in `dist/`, then `pnpm run prev
 
 ## Visitors now
 
-The optional [Cloudflare Worker and D1 setup](visitors-worker/README.md) includes local preview instructions and usage limits. The GitHub Pages build works independently and leaves collection off.
+GitHub Pages publishes the static site. The [Cloudflare Worker and D1 setup](visitors-worker/README.md) activates the homepage panel on the proxied site. Run `pnpm --dir visitors-worker run verify:live` after a routing change to check the public pages and aggregate endpoint.
 
 ## Images and fonts
 
