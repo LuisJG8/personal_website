@@ -6,12 +6,6 @@ interface Props {
 
 <div data-galton-embed class:list={{ compact: Astro.props.compact }}>
   <div data-galton-canvas class="galton-embed-canvas"></div>
-  <button type="button" data-galton-playback hidden>
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-      <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-      <path class="play" d="M6 4h4v2h4v2h3v2h3v4h-3v2h-3v2h-4v2H6z" />
-    </svg>
-  </button>
 </div>
 
 <script src="../galton/mount.ts"></script>
@@ -19,9 +13,6 @@ interface Props {
 <style>
   [data-galton-embed] {
     width: min(100%, 512px, (100svh - 80px) * 2 / 3);
-    display: grid;
-    justify-items: center;
-    gap: 10px;
   }
   .galton-embed-canvas {
     width: 100%;
@@ -35,22 +26,8 @@ interface Props {
     height: 100%;
     image-rendering: pixelated;
     touch-action: pan-y;
-  }
-  .galton-embed-canvas :global(canvas[aria-disabled="false"]) { cursor: pointer; }
-  [data-galton-playback] {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: #e2e8f0;
-    background: #192946;
-    border: 2px solid #6386a6;
-    box-shadow: inset 2px 2px #365373, inset -2px -2px #080e20;
     cursor: pointer;
   }
-  [data-galton-playback] svg { display: block; margin: auto; }
-  [data-galton-playback]:hover { border-color: #facc15; color: #facc15; }
-  [data-paused="true"] .pause,
-  [data-paused="false"] .play { display: none; }
   [data-galton-embed] :global(:focus-visible) { outline: 3px solid #facc15; outline-offset: 3px; }
 
   .compact {
@@ -60,13 +37,4 @@ interface Props {
   .compact .galton-embed-canvas {
     contain-intrinsic-size: auto none auto 240px;
   }
-  .compact [data-galton-playback] {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--control-line);
-    border-radius: .5rem;
-    background: var(--surface);
-    box-shadow: none;
-  }
-  .compact [data-galton-playback] svg { width: 18px; height: 18px; }
 </style>

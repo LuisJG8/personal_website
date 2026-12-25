@@ -5,41 +5,44 @@ import { GaltonBoard } from '../../src/galton/lib/board'
 
 vi.mock('../../src/galton/lib/board', () => ({
   GaltonBoard: vi.fn(class {
-    constructor(host, update) {
-      host.append(document.createElement('canvas'))
+    constructor(host, update, activate) {
+      const canvas = document.createElement('canvas')
+      canvas.addEventListener('click', activate)
+      host.append(canvas)
       this.update = update
+      this.dispose = vi.fn(() => canvas.removeEventListener('click', activate))
     }
     flip = vi.fn()
     setPaused = vi.fn()
     showCurve = vi.fn()
-    dispose = vi.fn()
   }),
 }))
 
-function mountPoint(path = '/projects/galton-board/') {
-  const { $ } = interactivePage(path)
+function mountPoint() {
+  const { $ } = interactivePage('/projects/galton-board/')
   return $('[data-galton-embed]')
 }
 
-test.each(['/projects/', '/projects/galton-board/'])('%s loops, pauses, resumes and follows motion preferences', path => {
-  const root = mountPoint(path)
+test('the standalone board loops, pauses, resumes and follows motion preferences', () => {
+  const root = mountPoint()
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)')
   const dispose = mountGaltonBoard(root)
   const board = GaltonBoard.mock.instances.at(-1)
   expect(GaltonBoard.mock.calls.at(-1)[3]).toEqual({ pixelLoop: 'playing' })
-  const button = root.querySelector('[data-galton-playback]')
-  expect(button.hidden).toBe(false)
-  expect(button.ariaLabel).toBe('Pause animation')
-  button.click()
+  expect(root.querySelector('button')).toBeNull()
+  const canvas = root.querySelector('canvas')
+  board.update({ phase: 'running' })
+  expect(canvas.ariaLabel).toMatch(/^Pause/)
+  canvas.click()
   expect(board.setPaused).toHaveBeenLastCalledWith(true)
-  expect(button.ariaLabel).toBe('Play animation')
-  button.click()
+  expect(canvas.ariaLabel).toMatch(/^Resume/)
+  canvas.click()
   expect(board.setPaused).toHaveBeenLastCalledWith(false)
   motion.matches = false
   motion.dispatchEvent(new window.Event('change'))
   expect(board.setPaused).toHaveBeenLastCalledWith(true)
   dispose()
-  button.click()
+  canvas.click()
   expect(board.setPaused).toHaveBeenCalledTimes(3)
 })
 
@@ -51,17 +54,18 @@ test('the standalone board supports keyboard control and cleans up on disposal',
   const press = key => canvas.dispatchEvent(new window.KeyboardEvent('keydown', { key }))
   expect(canvas.tabIndex).toBe(0)
   expect(board.showCurve).toHaveBeenCalledWith(true)
+  board.update({ phase: 'running' })
   press('Enter')
   press(' ')
-  expect(board.flip).toHaveBeenCalledTimes(2)
-  expect(canvas.ariaLabel).not.toMatch(/drag|rotate|360/i)
-  board.update({ phase: 'running' })
-  expect(canvas.ariaDisabled).toBe('true')
+  expect(board.setPaused.mock.calls).toEqual([[true], [false]])
+  expect(board.flip).not.toHaveBeenCalled()
   board.update({ phase: 'complete' })
-  expect(canvas.ariaDisabled).toBe('false')
+  expect(canvas.ariaLabel).toMatch(/^Flip/)
+  press('Enter')
+  expect(board.flip).toHaveBeenCalledOnce()
   dispose()
   press('Enter')
-  expect(board.flip).toHaveBeenCalledTimes(2)
+  expect(board.flip).toHaveBeenCalledOnce()
   expect(board.dispose).toHaveBeenCalledOnce()
 })
 

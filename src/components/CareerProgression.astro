@@ -1,6 +1,6 @@
 ---
 interface Props {
-  roles: { id: string; company: string; role: string; type: string; start: string }[]
+  roles: { id: string; company: string; role: string; type: string; start: string; end: string | null }[]
 }
 
 const roles = [...Astro.props.roles].reverse()
@@ -10,15 +10,32 @@ const monthNumber = (date: string) => {
 }
 const format = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 const first = monthNumber(roles[0].start)
-const span = monthNumber(roles[roles.length - 1].start) - first
+const last = monthNumber(roles[roles.length - 1].start)
+const span = last - first
 
-// Horizontal distance measures elapsed months. Each new role adds one step.
-const points = roles.map((role, i) => ({
-  ...role,
-  date: format.format(new Date(role.start)),
-  x: 8 + 81 * (monthNumber(role.start) - first) / Math.max(1, span),
-  y: 100 * (roles.length - i - 0.5) / roles.length,
+// Count each working month once, including the listed end month. Each dot
+// measures experience before the start of that role, excluding gaps.
+const worked = new Set<number>()
+for (const role of roles) {
+  const end = role.end ? Math.min(monthNumber(role.end) + 1, last) : last
+  for (let month = monthNumber(role.start); month < end; month++) worked.add(month)
+}
+const halfYears = Math.max(1, Math.ceil(worked.size / 6))
+const ticks = Array.from({ length: halfYears + 1 }, (_, i) => ({
+  years: i / 2,
+  y: 100 * (1 - i / halfYears),
 }))
+const points = roles.map(role => {
+  const start = monthNumber(role.start)
+  const months = [...worked].filter(month => month < start).length
+  return {
+    ...role,
+    months,
+    date: format.format(new Date(role.start)),
+    x: 8 + 81 * (start - first) / Math.max(1, span),
+    y: 100 * (1 - months / (halfYears * 6)),
+  }
+})
 const line = points.reduce((path, { x, y }, i) => {
   if (!i) return `M0 ${y} H${x}`
   const run = Math.min(7, (x - points[i - 1].x) * 0.4)
@@ -28,6 +45,10 @@ const line = points.reduce((path, { x, y }, i) => {
 
 <nav aria-label="Career milestones" class="career-chart">
   <div class="plot">
+    <div class="axis" aria-hidden="true">
+      <span class="axis-title">Years of experience</span>
+      {ticks.map(({ years, y }) => <span class="tick" style={`top:${y}%`}>{years}</span>)}
+    </div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="career-fill" x2="0" y2="1">
@@ -35,14 +56,15 @@ const line = points.reduce((path, { x, y }, i) => {
           <stop offset="1" stop-color="currentColor" stop-opacity=".01" />
         </linearGradient>
       </defs>
-      {points.map(({ x, y }) => (
-        <path d={`M0 ${y}H100 M${x} ${y}V100`} stroke="var(--line)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke" />
-      ))}
+      <g stroke="var(--line)" stroke-dasharray="3 5">
+        {ticks.map(({ y }) => <path d={`M0 ${y}H100`} vector-effect="non-scaling-stroke" />)}
+        {points.map(({ x, y }) => <path d={`M${x} ${y}V100`} vector-effect="non-scaling-stroke" />)}
+      </g>
       <path d={`${line} V100 H0 Z`} fill="url(#career-fill)" />
       <path d={line} fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
     </svg>
-    {points.map(({ id, company, role, type, date, start, x, y }) => (
-      <a href={'#' + id} style={`--x:${x}%; --level:${y / 100}`}>
+    {points.map(({ id, company, role, type, date, start, months, x, y }) => (
+      <a href={'#' + id} aria-controls={id} style={`--x:${x}%; --level:${y / 100}`}>
         <span class="label">
           <strong>{company}</strong>
           <span class="kind">{type}</span>
@@ -50,6 +72,7 @@ const line = points.reduce((path, { x, y }, i) => {
         </span>
         <span class="point"></span>
         <time datetime={start}>{date}</time>
+        <span class="sr-only">{months} months of experience at start</span>
       </a>
     ))}
   </div>
@@ -58,17 +81,47 @@ const line = points.reduce((path, { x, y }, i) => {
 <style>
   .career-chart {
     container-type: inline-size;
-    margin-block: 3.25rem 5rem;
+    margin-block: 5rem clamp(6.5rem, 11vw, 8rem);
   }
   .plot {
-    --height: 19rem;
+    --height: 18rem;
     height: var(--height);
     position: relative;
+    margin-inline-start: 4rem;
+    border-left: 1px solid var(--control-line);
     border-bottom: 1px solid var(--line);
+  }
+  .axis {
+    font-size: .8125rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .axis-title {
+    position: absolute;
+    left: -4rem;
+    top: 50%;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%) rotate(180deg);
+    font-weight: 500;
+  }
+  .tick {
+    position: absolute;
+    right: 100%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .tick::after {
+    content: '';
+    width: .375rem;
+    height: 1px;
+    background: var(--control-line);
   }
   svg {
     width: 100%;
     height: 100%;
+    overflow: visible;
     color: var(--accent);
   }
   a {
@@ -111,17 +164,25 @@ const line = points.reduce((path, { x, y }, i) => {
     border: 3px solid var(--accent);
     border-radius: 50%;
   }
-  a:last-child .point, a:is(:hover,:focus-visible) .point {
+  a[aria-current] .point {
     background: var(--accent);
     box-shadow: 0 0 0 6px rgb(250 204 21 / .15);
   }
-  a:is(:hover,:focus-visible) strong {
+  a[aria-current] strong {
     color: var(--accent);
+  }
+  a:is(:hover, :focus-visible) strong {
     text-decoration: underline;
     text-underline-offset: .2em;
   }
-  @container (width < 46rem) {
-    .plot { --height: 25rem; }
+  @container (width < 51rem) {
+    .plot { --height: 23rem; margin-inline-start: 2rem; }
+    .axis-title {
+      left: -2rem;
+      top: -3.25rem;
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
     .label {
       bottom: calc(50% + 2rem);
       right: 1rem;
@@ -135,14 +196,20 @@ const line = points.reduce((path, { x, y }, i) => {
     }
     a:first-of-type :is(.label, time) {
       right: auto;
-      left: calc(50% - 8cqi);
+      left: calc(50% - 8cqi + .75rem);
       text-align: left;
     }
   }
-  @container (width < 24rem) {
+  @container (width < 28rem) {
     a:first-of-type .label {
       width: 5rem;
       white-space: normal;
+    }
+  }
+  @container (width < 20rem) {
+    .axis-title {
+      max-width: 5rem;
+      line-height: 1.35;
     }
   }
 </style>
