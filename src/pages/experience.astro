@@ -85,7 +85,7 @@ const doerenSizes = await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')
   description="Luis Gonzalez’s work experience in data engineering, software engineering, and open source."
 >
   <section id="experience" class="page-section scroll-mt-24" tabindex="-1">
-    <h1 class="text-3xl font-semibold tracking-tight text-white">Career progression</h1>
+    <h1 class="sr-only">Experience</h1>
     <CareerProgression roles={roles} />
 
     {roles.map(({ id, logo, role, company, start, end, type, details }) => (
@@ -112,11 +112,6 @@ const doerenSizes = await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')
           <div class="experience-details">
             {details.map(detail => <p>{detail}</p>)}
           </div>
-          <a class="close-role" href="#experience" aria-label="Close job details">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-              <path d="M4 4l12 12M16 4 4 16" />
-            </svg>
-          </a>
         </div>
       </article>
     ))}

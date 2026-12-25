@@ -94,14 +94,16 @@ test('Home exposes the portrait, bio links and four named social profiles', () =
   expect(all('.social-links a').map(a => a.ariaLabel)).toEqual(['GitHub', 'LinkedIn', 'X', 'YouTube'])
 })
 
-test('Writing keeps the existing blog URL and links to the correct Medium author', () => {
+test('Writing keeps the existing blog URL and links to the public Substack publication', () => {
   const { $, document } = page('/blog/')
   expect($('#primary-links a[aria-current="page"]').textContent).toBe('Writing')
   expect(document.title).toBe('Writing | Luis Gonzalez')
   expect($('main h1').textContent).toBe('Writing')
-  expect($('.blog-profile').href).toBe('https://medium.com/@luisjorgegonzalez828')
+  expect($('.blog-profile').href).toBe('https://luisgonzalez146648.substack.com/')
   expect($('.blog-profile').target).toBe('_blank')
-  expect($('#medium-profile-title').textContent).toBe('Luis Gonzalez on Medium')
+  expect($('#substack-title').textContent).toBe('Luis Gonzalez on Substack')
+  expect($('#substack-action').textContent).toContain('Read on Substack')
+  expect($('meta[name="description"]').content).toContain('Substack')
 })
 
 test('Experience keeps the current role first and both Boats Group positions in order', () => {
