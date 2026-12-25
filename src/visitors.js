@@ -4,7 +4,7 @@ const labels = {
   '/experience/': 'Experience',
   '/projects/': 'Projects',
   '/projects/galton-board/': 'Galton Board',
-  '/talks/': 'Speaking & Events',
+  '/talks/': 'Events & Speaking',
 }
 
 function rank(list, counts, label, links = false) {
