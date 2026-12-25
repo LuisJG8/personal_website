@@ -84,13 +84,13 @@ const doerenSizes = await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')
   title="Work Experience | Luis Gonzalez"
   description="Luis Gonzalez’s work experience in data engineering, software engineering, and open source."
 >
-  <section id="experience" class="page-section">
+  <section id="experience" class="page-section scroll-mt-24" tabindex="-1">
     <h1 class="text-3xl font-semibold tracking-tight text-white">Career progression</h1>
     <CareerProgression roles={roles} />
 
-    <ol class="experience-timeline" role="list">
-      {roles.map(({ id, logo, role, company, start, end, type, details }) => (
-        <li id={id} tabindex="-1" class:list={['experience-entry scroll-mt-28', { 'experience-entry-current': !end }]}>
+    {roles.map(({ id, logo, role, company, start, end, type, details }) => (
+      <article id={id} tabindex="-1" aria-labelledby={id + '-title'} class:list={['experience-entry', { 'experience-entry-current': !end }]}>
+        <div class="experience-body">
           <div class="experience-identity">
             <img
               class="experience-logo"
@@ -99,11 +99,11 @@ const doerenSizes = await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')
               alt={company + ' logo'}
               width="56"
               height="56"
-              loading={end ? 'lazy' : 'eager'}
+              loading="lazy"
               decoding="async"
             >
             <div>
-              <h2 class="experience-role">{role}</h2>
+              <h2 class="experience-role" id={id + '-title'}>{role}</h2>
               <p class="experience-company">{company}</p>
               <p class="experience-dates">{formatMonth(start)} – {end ? formatMonth(end) : 'Present'}</p>
               <p class="experience-meta">{type}</p>
@@ -112,8 +112,15 @@ const doerenSizes = await responsiveImage(doeren, [72, 128, 192, 500], '3.5rem')
           <div class="experience-details">
             {details.map(detail => <p>{detail}</p>)}
           </div>
-        </li>
-      ))}
-    </ol>
+          <a class="close-role" href="#experience" aria-label="Close job details">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 4l12 12M16 4 4 16" />
+            </svg>
+          </a>
+        </div>
+      </article>
+    ))}
   </section>
 </SiteLayout>
+
+<script src="../experience.ts"></script>

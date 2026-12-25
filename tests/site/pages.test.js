@@ -52,14 +52,13 @@ test('home and event scripts stay off unrelated pages', () => {
   const shared = scripts('/blog/')
   const board = scripts('/projects/galton-board/')
   expect(board.length).toBeGreaterThan(0)
-  const plot = scripts('/projects/').filter(src => !shared.includes(src) && !board.includes(src))
-  expect(plot).toHaveLength(1)
-  expect(scripts('/projects/').sort()).toEqual([...shared, ...board, ...plot].sort())
-  for (const path of routes.filter(path => path !== '/projects/')) {
-    expect(scripts(path)).not.toContain(plot[0])
-  }
-  expect(scripts('/experience/')).toEqual(shared)
+  expect(scripts('/projects/')).toEqual(shared)
   const specific = path => scripts(path).filter(src => !shared.includes(src))
+  const experience = specific('/experience/')
+  expect(experience).toHaveLength(1)
+  for (const path of routes.filter(path => path !== '/experience/')) {
+    expect(scripts(path)).not.toContain(experience[0])
+  }
   const home = specific('/')
   const events = specific('/talks/')
   expect(home.length).toBeGreaterThan(0)
@@ -128,6 +127,19 @@ test('Career milestones link chronologically to the corresponding roles', () => 
   }
 })
 
+test('Experience plots months worked at each start date, excluding gaps and duplicate months', () => {
+  const { $, all } = page('/experience/')
+  expect($('.career-chart .axis-title').textContent).toBe('Years of experience')
+  expect(all('.career-chart .tick').map(tick => tick.textContent)).toEqual(['0', '0.5', '1', '1.5'])
+  const months = [0, 4, 7, 12, 18]
+  const links = all('.career-chart a')
+  expect(links).toHaveLength(months.length)
+  links.forEach((link, i) => {
+    expect(link.textContent).toContain(`${months[i]} months of experience at start`)
+    expect(Number(link.style.getPropertyValue('--level'))).toBeCloseTo(1 - months[i] / 18)
+  })
+})
+
 test('Projects omits the GitHub ETL listing, link and metadata', () => {
   const { $, document } = page('/projects/')
   expect(document.body.textContent).not.toContain('GitHub ETL')
@@ -149,15 +161,12 @@ test('BetterBite renders its technologies and repository', () => {
   expect(rustLogo.getAttribute('alt')).toBe('')
 })
 
-test('Projects keeps the compact Galton animation separate from the project listings', () => {
+test('Projects omits both demos while the standalone Galton board remains available', () => {
   const { $, all } = page('/projects/')
   expect($('img[src="/images/projects/betterbite.jpg"]')).toBeTruthy()
-  expect(all('[data-galton-embed]')).toHaveLength(1)
-  const board = $('main figure [data-galton-embed].compact')
-  expect(board.closest('.project-feature, #projects')).toBeNull()
-  expect(board.querySelector('[data-galton-canvas]')).toBeTruthy()
-  expect(board.querySelector('button[data-galton-playback]')).toBeTruthy()
-  expect(all('.project-feature h2').map(el => el.textContent)).not.toContain('Galton Board')
+  expect($('[data-galton-embed], .dinosaur-plot, [data-points]')).toBeNull()
+  expect(all('main button').map(el => el.textContent.trim())).not.toContain('Plot')
   const lab = page('/projects/galton-board/')
-  expect(lab.$('#root [data-galton-embed]:not(.compact)')).toBeTruthy()
+  expect(lab.$('#root [data-galton-embed] [data-galton-canvas]')).toBeTruthy()
+  expect(lab.$('[data-galton-embed] button')).toBeNull()
 })

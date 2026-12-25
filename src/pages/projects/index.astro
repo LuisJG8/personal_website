@@ -1,6 +1,4 @@
 ---
-import DinosaurPlot from '../../components/DinosaurPlot.astro'
-import GaltonBoard from '../../components/GaltonBoard.astro'
 import ProjectFeature from '../../components/ProjectFeature.astro'
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import { responsiveImage } from '../../responsive-images'
@@ -36,11 +34,4 @@ import betterBite from '../../../public/images/projects/betterbite.jpg'
       >
     </ProjectFeature>
   </section>
-
-  <div class="flex flex-wrap items-center justify-center gap-y-12 gap-x-24">
-    <figure class="w-40" aria-label="Galton board animation">
-      <GaltonBoard compact />
-    </figure>
-    <DinosaurPlot />
-  </div>
 </SiteLayout>

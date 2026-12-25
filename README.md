@@ -36,11 +36,11 @@ pyftsubset public/fonts/inter-latin-v21.woff2 \
 
 ## Galton Lab
 
-The Projects page embeds a small looping 2.5D Galton board. The full-size version is available at `/projects/galton-board/`. Both use `src/components/GaltonBoard.astro` and the Canvas 2D renderer in `src/galton/`.
+The standalone 2.5D Galton board is available at `/projects/galton-board/`. It uses `src/components/GaltonBoard.astro` and the Canvas 2D renderer in `src/galton/`.
 
-The pixel-art board stays face-on as 800 pixels fall. Once all have landed, it holds the result for three seconds, flips to refill the hopper, then repeats. The playback button pauses or resumes the loop. With reduced motion enabled, the board starts on a still, completed run.
+The pixel-art board stays face-on as 800 pixels fall. Once all have landed, it holds the result for three seconds, flips to refill the hopper, then repeats. With reduced motion enabled, the board starts on a still, completed run.
 
-Once the pixels settle, click the chamber or focus the board and press Enter or Space to flip it.
+Click the board or focus it and press Enter or Space to pause or resume while it moves. Once the pixels settle, the same action flips the chamber.
 
 The probability model samples independent 50/50 deflections through 16 rows, producing an exact binomial distribution with mean 8 and standard deviation 2. The bell curve is a normal approximation. Ball motion uses animated trajectories rather than a rigid-body collision solver.
 
