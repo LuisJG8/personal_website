@@ -53,6 +53,37 @@
   }
   [hidden] { display: none; }
   .dashboard { margin-block-start: clamp(1.5rem, 5cqi, 3rem); }
+
+  @keyframes reveal-visitors {
+    from { opacity: 0; pointer-events: none; }
+    1% { pointer-events: inherit; }
+    to { opacity: 1; }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll(root)) and (animation-timeline: view()) and (animation-range: entry 45%) {
+      /* Keep a scroll range on tall displays, but only when data is available. */
+      :global(main):has(> #visitors .dashboard:not([hidden])) {
+        min-block-size: calc(100dvh + 12rem);
+      }
+      #visitors:not(:focus-within), .dashboard:not(:focus-within) {
+        animation-name: reveal-visitors;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+      /* Wait for a scroll even when the dashboard starts inside the viewport. */
+      #visitors:not(:focus-within) {
+        animation-timeline: scroll(root);
+        animation-range-end: min(60%, 28svh);
+      }
+      /* If it starts below the fold, fade as the panel itself comes into view. */
+      .dashboard:not(:focus-within) {
+        animation-timeline: view();
+        animation-range-end: entry 45%;
+      }
+    }
+  }
+
   .heading, .period, h3, .legend, .legend span {
     display: flex;
     align-items: center;
