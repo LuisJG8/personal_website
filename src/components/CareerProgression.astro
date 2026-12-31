@@ -75,6 +75,7 @@ const line = points.reduce((path, { x, y }, i) => {
         <span class="sr-only">{months} months of experience at start</span>
       </a>
     ))}
+    <span class="x-axis-title">Role start date</span>
   </div>
 </nav>
 
@@ -91,10 +92,15 @@ const line = points.reduce((path, { x, y }, i) => {
     border-left: 1px solid var(--control-line);
     border-bottom: 1px solid var(--line);
   }
-  .axis {
+  .axis, .x-axis-title {
     font-size: .8125rem;
     color: var(--text-secondary);
+  }
+  .axis {
     font-variant-numeric: tabular-nums;
+  }
+  .axis-title, .x-axis-title {
+    font-weight: 500;
   }
   .axis-title {
     position: absolute;
@@ -102,7 +108,12 @@ const line = points.reduce((path, { x, y }, i) => {
     top: 50%;
     writing-mode: vertical-rl;
     transform: translateY(-50%) rotate(180deg);
-    font-weight: 500;
+  }
+  .x-axis-title {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 2.5rem);
+    text-align: center;
   }
   .tick {
     position: absolute;
@@ -183,6 +194,7 @@ const line = points.reduce((path, { x, y }, i) => {
       writing-mode: horizontal-tb;
       transform: none;
     }
+    .x-axis-title { top: calc(100% + .875rem); }
     .label {
       bottom: calc(50% + 2rem);
       right: 1rem;
