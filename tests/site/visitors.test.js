@@ -5,7 +5,7 @@ import { watchVisitors } from '../../src/visitors.js'
 
 afterEach(() => vi.useRealTimers())
 
-test('static homepage stays dormant and the panel is exclusive to Home', () => {
+test('static homepage stays dormant and the panel is exclusive to About', () => {
   const { $ } = page('/')
   expect($('#visitors .dashboard').hidden).toBe(true)
   expect($('#visitors[data-active]')).toBeNull()
@@ -80,7 +80,8 @@ test('loads on approach, pauses off screen or in a hidden tab, then stops on cut
   expect(fetch).toHaveBeenCalledTimes(1)
   expect($('.dashboard').hidden).toBe(false)
   expect($('.stats .people [data-total]').textContent).toBe('4')
-  expect($('.reading .people a').textContent).toBe('Home')
+  expect($('.reading .people a').textContent).toBe('About')
+  expect($('.reading .people a').pathname).toBe('/')
   expect($('.reading .robots li').textContent).toBe('No recent visits')
   expect($('[data-sampled]').hidden).toBe(false)
   expect($('svg .both').getAttribute('aria-label')).toBe('United States · 3 people · 1 robot')
