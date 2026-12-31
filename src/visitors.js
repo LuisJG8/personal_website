@@ -1,5 +1,5 @@
 const labels = {
-  '/': 'Home',
+  '/': 'About',
   '/blog/': 'Writing',
   '/experience/': 'Experience',
   '/projects/': 'Projects',

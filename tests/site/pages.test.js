@@ -26,6 +26,7 @@ test.each(routes)('%s keeps the shared layout, current link and working assets',
   expect(all('main h1')).toHaveLength(1)
   expect($($('.skip-link').hash)).toBe($('main'))
   expect(all('#primary-links a').map(a => a.pathname)).toEqual(routes)
+  expect($('#primary-links a[href="/"]').textContent).toBe('About')
   expect(all('a[aria-current="page"]').map(a => a.pathname)).toEqual([path])
   expect($('script[type="module"][src]')).toBeTruthy()
   expect($('script:not([src])')).toBeNull()
@@ -47,7 +48,7 @@ test.each(routes)('%s serves its critical assets locally and preloads the font',
   }
 })
 
-test('home and event scripts stay off unrelated pages', () => {
+test('About and event scripts stay off unrelated pages', () => {
   const scripts = path => page(path).all('script[type="module"][src]').map(script => script.src)
   const shared = scripts('/blog/')
   const board = scripts('/projects/galton-board/')
@@ -87,7 +88,7 @@ test.each([
   }
 })
 
-test('Home exposes the portrait, bio links and four named social profiles', () => {
+test('About exposes the portrait, bio links and four named social profiles', () => {
   const { $, all } = page('/')
   expect($('.bio-portrait img').alt).toContain('Luis Gonzalez')
   expect(all('#about a').map(a => a.hostname)).toEqual(['developers.openai.com', 'usergroups.databricks.com'])
